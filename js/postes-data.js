@@ -191,7 +191,7 @@ MC.POSTES = [
     stats: [80, 75, 75, 90, 65, 50],
     intro: "Le centre prend le ballon lancé et fonce droit pour percer la défense. En défense, c'est un gros plaqueur qui ne laisse rien passer au milieu.",
     pouvoirs: [
-      { icon: "perce", titre: "Perce", texte: "Il fonce droit dans la défense pour la traverser." },
+      { icon: "perce", titre: "Droit", texte: "Il fonce droit dans la défense pour la traverser." },
       { icon: "bouclier", titre: "Mur défensif", texte: "Gros plaqueur, il arrête les attaquants au milieu du terrain." }
     ],
     attaque: ["Percer droit dans la défense", "Fixer pour libérer l'ailier", "Passer après le contact"],

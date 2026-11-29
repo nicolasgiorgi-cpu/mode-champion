@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Missions de poste · mission 1 cible</title>
+<title>Mission 1 · Défendre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&family=Barlow:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
@@ -373,7 +373,25 @@ ol{list-style:none}
   .app.fit .ch .th{width:78px;height:56px}
 }
 @media (max-height:620px) and (max-width:899px){ .app.fit .play>.stage{min-height:112px} .app.fit .vd p,.app.fit .les p:last-child{font-size:14px} .app.fit .ctx{font-size:18px} }
+/* v8 · en-tête et barre « Mon avis » des éducs (comme l'épisode 1 de la v92) */
+.hdw{position:sticky;top:0;z-index:6}
+.hdw>.top{position:relative}
+.eb{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 16px;background:var(--p2);border-bottom:1px solid var(--l1)}
+.eb .k{flex:none;color:var(--gold)}
+.ebs{flex:1;min-width:0;font:600 14px/1.2 var(--fb);color:var(--dim);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ebs.juste{color:var(--green)}.ebs.revoir{color:var(--orange)}
+.ebb{flex:none;min-height:44px;padding:4px 14px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font:700 13px/1.1 var(--fh);letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.ebb:active{background:#1C1606}
+@media (max-width:359px){ .eb{gap:8px;padding:4px 12px} .eb .k{display:none} }
+/* v8 · arrière : les choix grisés pendant l'action (constat 7), le cadre de la décision sur une ligne sur un petit écran (constat 8) */
+.chx.off button{opacity:.42;border-color:var(--l3)}
+.chx.off button i{background:var(--l3)}
+.ovq.ar .cr{display:none}
+.bv.sp{visibility:hidden}
+@media (max-height:700px){ .ovq.ar{padding:4px 10px} .ovq.ar .lg{display:none} .ovq.ar .cr{display:block;font-size:13px} }
 </style>
+<script>/* les objectifs de match : le même fichier que l'appli, à la version de l'appli */
+document.write('<script src="objectifs.js'+(/[?&]v=(\d+)/.test(location.search)?'?v='+RegExp.$1:'')+'"><\/script>');</script>
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -400,7 +418,9 @@ function ex(list,omit,ov){
 function mg(){ var o={}; for(var i=0;i<arguments.length;i++){ var a=arguments[i]; for(var k in a) o[k]=a[k]; } return o; }
 function foc(tr,id){ var o=mg(tr); o.toi=o[id]; delete o[id]; return o; }
 var Q_OU='Où te places-tu&nbsp;?', Q_QUOI='Tu fais quoi&nbsp;?';
-var HJ='Hors-jeu&nbsp;! Tu restes derrière le dernier copain du ruck.', RK='Pas dans le ruck&nbsp;: il est perdu, et tes copains ont besoin de toi dans la ligne.';
+var HJ='Hors-jeu ! Reste derrière la ligne pointillée : c’est la ligne de hors-jeu.', RK='Pas dans le ruck&nbsp;: il est perdu, et tes copains ont besoin de toi dans la ligne.';
+/* Dans l'axe, juste derrière le ruck : la place du 9 (constat 12 de la revue) */
+var AXE=[36.8,43.8], AXE_TXT='Dans l’axe, c’est la place de ton 9. Le bord vide est juste à côté.';
 var V_PLQ=['Je reste bas, prêt','J’avance, oreille sur son dos, cercle de fer','Je me relève tout de suite'];
 
 /* ---------- Défense : ruck pour eux ---------- */
@@ -439,20 +459,20 @@ var POSTS={};
 /* ============================ PILIER ============================ */
 POSTS.pil={ name:'Pilier', nick:'Le Roc', col:'#FF6A3D', lab:'Pil', emb:'colonne', power:'Bélier',
   job:'Tu tiens la mêlée et le bord des rucks. Avec le ballon, tu avances tout près, debout, pour faire reculer la défense.',
-  def:['Gardien du ruck','Un bord du ruck est vide et tu es le plus près : « J’ai ! », tu le gardes. Si ça vient au ras, c’est pour toi.'],
+  def:['Gardien du ruck','Un bord du ruck est vide et tu es le plus près : « J’ai ! », tu le gardes. Si ça vient au ras (tout près du ruck), c’est pour toi.'],
   att:['Bélier, debout','En retrait, dans l’axe de ton 9. Il crie « Axe ! » : tu arrives lancé, tu prends le ballon et tu avances debout.'],
   reps:[['d','Un bord du ruck est vide.','« J’ai ! » : tu le gardes.'],['d','Ça vient au ras.','Tu avances et tu vises : ton oreille sur son dos.'],['a','On a le ballon.','En retrait, dans l’axe de ton 9. « Axe ! » : tu arrives lancé et tu avances debout.']],
   defi:'Au prochain plateau, prends 3 ballons lancé, tout près du ruck.',
   note:'Toi, avant : en retrait dans l’axe de ton 9, jamais entre le 9 et le 10. Il crie « Axe ! » ? Tu arrives lancé.',
   sc:[
-   defPlace({ ctx:'Ruck pour eux. Ton talonneur garde déjà un bord du ruck.', ents:ex(D_E,['pil2']), ideal:[46.5,51], zone:[41.5,45.6,9,10.8],
-     judge:jLine([41.5,45.6,9,10.8],{ok:'Le bord vide, juste derrière la ligne : « J’ai ! ». Personne ne passe au ras.', left:function(x){ return x>=29?'Ce bord-là, ton talonneur le garde déjà. Le bord vide est de l’autre côté du ruck.':'De ce côté, ton talonneur et ton pilier sont déjà là. Le bord vide est de l’autre côté du ruck.'; }, right:'Tu es en ligne, mais trop loin du ruck : le bord est ouvert. Colle-toi au ruck.'}),
+   defPlace({ ctx:'Ruck pour eux. Tu arrives tout près du ruck. Ton talonneur garde déjà un bord.', ents:ex(D_E,['pil2']), ideal:[46.5,51], zone:[41.5,45.6,9,10.8],
+     judge:jLine([41.5,45.6,9,10.8],{ok:'Le bord vide, juste derrière la ligne : « J’ai ! ». Personne ne passe au ras.', left:function(x){ return x>=AXE[0]?AXE_TXT:x>=29?'Ce bord-là, ton talonneur le garde déjà. Le bord vide est de l’autre côté du ruck.':'De ce côté, ton talonneur et ton pilier sont déjà là. Le bord vide est de l’autre côté du ruck.'; }, right:'Tu es en ligne, mais trop loin du ruck : le bord est ouvert. Colle-toi au ruck.'}),
      anim:{dur:3.9, tr:{x10:[[.6,56,23.5],[1.75,55.5,37.5]], x9:[[.5,40.6,27.2],[1.0,45,29.5],[1.75,50.5,34.5],[2.5,47,42.5],[2.65,47,43.6]], xc:[[.6,68,21],[1.9,69,28]], xa:[[.6,80,19],[1.9,81,27]], xf:[[.6,91,17.5],[1.9,91,25]], o10:[[.8,69,51],[1.9,69,40]], ctr:[[.8,80,51.3],[1.9,80,40]], ail:[[.8,91,52.5],[1.9,91,41]], l3:[[.8,57.5,51.2],[1.85,55.8,40]], toi:[[.8,46.5,51],[1.8,47,46.6],[2.6,47,45.4]]}, ball:[[0,{p:[40.5,30.4]}],[.45,{on:'x9'}],[.75,{on:'x9'}],[1.05,{on:'x10'}],[1.75,{on:'x10'}],[1.95,{on:'x9'}],[3.9,{on:'x9'}]], ev:[[1.9,'x10','gr'],[2.65,'x9','gr']], sp:[[.05,.75,'m9','Ligne !','d'],[.8,1.5,'m9','Jeu !','d'],[1.15,1.8,'l3','J’ai !'],[1.95,2.6,'toi','J’ai !']], fl:[[1.95,3.9,55,31,'PLAQUÉ !'],[2.7,3.9,27,44.5,'PLAQUÉ !']]},
      lesson:'Chacun garde son couloir. Le tien, c’est le bord du ruck : si le ballon revient au ras, c’est pour toi. « J’ai ! », et tu plaques.', vig:null }),
    { kind:'choice', side:'def', tag:'Défense · au ras du ruck', ctx:'Leur 9 part au ras du ruck avec le ballon, de ton côté.', q:Q_QUOI, win:[22,18,56,39.2], ruck:D_RUCK,
      ents:[ T('xg',40,36.4,1), T('xr1',37.2,33.2), T('xr2',43,33), T('x9',45.4,29.6), T('x10',56,23.5), T('xc',68,22), T('xs1',27,24.5), U('l2','l3','3L',42.8,39.6,1), U('tal','tal','Tal',33.5,51), U('pil1','pil','Pil',22,51), U('l3','l3','3L',57.5,51.2), U('o10','o10','10',69,51), U('m9','m9','9',40.4,58.5), U('toi','pil','Pil',46.5,51) ],
      ball:{on:'x9'},
-     choices:[{k:'a', t:'Je le plaque', s:'J’avance et je vise : mon oreille sur son dos', v:'ok', th:[['x',36,9],['b',40.5,11.5],['m',36,40],['a',36,31,36,19]], fb:'C’est ton bord : « J’ai ! », tu avances et tu le plaques.'},{k:'b', t:'J’appelle mon 3e ligne', s:'Il plaque mieux que moi', v:'no', th:[['x',36,9],['b',40.5,11.5],['m',28,40],['o',58,40,'#F2AA06'],['t',44,30,'?']], fb:['Ton 3e ligne est trop loin : le temps qu’il arrive, leur 9 est passé.','C’est ton bord : c’est toi qui plaques.']},{k:'c', t:'Je vais sur leur 10', s:'Je quitte le bord du ruck', v:'no', th:[['x',24,9],['b',28.5,11.5],['x',58,9],['m',24,40],['a',31,35,51,17]], fb:['Si tu pars, le bord du ruck est ouvert : leur 9 passe tout droit.','Reste sur ton bord : il vient sur toi, tu le plaques.']}],
+     choices:[{k:'a', t:'Je le plaque', s:'J’avance et je vise : mon oreille sur son dos', v:'ok', th:[['x',36,9],['b',40.5,11.5],['m',36,40],['a',36,31,36,19]], fb:'C’est ton bord : « J’ai ! », tu avances et tu le plaques.'},{k:'b', t:'J’appelle mon 3e ligne', s:'Il est juste à côté', v:'no', th:[['x',36,9],['b',40.5,11.5],['m',28,40],['o',58,40,'#F2AA06'],['t',44,30,'?']], fb:['Le temps de l’appeler, leur 9 est déjà sur toi.','C’est ton bord : c’est toi qui plaques.']},{k:'c', t:'Je vais sur leur 10', s:'Je quitte le bord du ruck', v:'no', th:[['x',24,9],['b',28.5,11.5],['x',58,9],['m',24,40],['a',31,35,51,17]], fb:['Si tu pars, le bord du ruck est ouvert : leur 9 passe tout droit.','Reste sur ton bord : il vient sur toi, tu le plaques.']}],
      anim:{dur:2.5, tr:{ x9:[[0,45.4,29.6],[1.1,46,43.6]], toi:[[.2,46.5,51],[1.1,46.2,46.6]], l3:[[.6,57.5,51.2],[2.0,50.4,45.6]] }, ball:[[0,{on:'x9'}],[2.5,{on:'x9'}]], ev:[[1.1,'x9','gr']], sp:[[.3,1.0,'toi','J’ai !']], fl:[[1.15,2.5,32,44,'PLAQUÉ !']]},
      lesson:'Au bord du ruck, c’est toi le premier défenseur : tu avances, tu vises pour mettre ton oreille sur son dos, et tes bras serrent ses jambes.', vig:'v1', vsteps:V_PLQ },
    attPlace({ tag:'Attaque · ruck gagné', ctx:'Ruck gagné. Ton 9 va sortir le ballon.', q:'Où te places-tu pour être lancé par ton 9 ?', ruck:A2_RUCK,
@@ -487,8 +507,8 @@ POSTS.tal={ name:'Talonneur', nick:'Le Lanceur', col:'#FE8A00', lab:'Tal', emb:'
   defi:'Au prochain plateau, garde 3 fois un bord du ruck.',
   note:'Toi, avant : en retrait dans l’axe de ton 9, jamais entre le 9 et le 10. Il crie « Axe ! » ? Tu arrives lancé.',
   sc:[
-   defPlace({ ctx:'Ruck pour eux. Ton pilier vient de plaquer : il est au sol.', ents:TAL_E, ideal:[33.5,51], zone:[29,45.6,9,10.8],
-     judge:jLine([29,45.6,9,10.8],{ok:'Ton pilier est au sol, ce bord était vide : « J’ai ! », c’est toi le gardien.', left:'Trop loin du ruck : le bord est ouvert. Colle-toi au ruck.', right:function(x){ return x<=51?'Ce bord-là, ton 3e ligne le garde déjà : « J’ai ! ». Le bord vide est de l’autre côté du ruck.':'Là, c’est la ligne. Mais regarde : un bord du ruck est vide, et tu es le plus près.'; }}),
+   defPlace({ ctx:'Ruck pour eux. Ton pilier vient de plaquer : il est au sol, et tu es juste derrière lui.', ents:TAL_E, ideal:[33.5,51], zone:[29,45.6,9,10.8],
+     judge:jLine([29,45.6,9,10.8],{ok:'Ton pilier est au sol, ce bord était vide : « J’ai ! », c’est toi le gardien.', left:'Trop loin du ruck : le bord est ouvert. Colle-toi au ruck.', right:function(x){ return x<=AXE[1]?AXE_TXT:x<=51?'Ce bord-là, ton 3e ligne le garde déjà : « J’ai ! ». Le bord vide est de l’autre côté du ruck.':'Là, c’est la ligne. Mais regarde : un bord du ruck est vide, et tu es le plus près.'; }}),
      anim:{dur:3.9, tr:{xs1:[[.6,24,24.5],[1.75,25.5,37.5]], x9:[[.5,40.6,27.2],[1.0,36,29.5],[1.75,30.5,34.5],[2.5,33.6,42.5],[2.65,33.6,43.6]], xs2:[[.6,11,22.5],[1.9,12,29]], x10:[[.6,56,23.5],[1.9,56.5,31]], xc:[[.6,68,21],[1.9,69,28]], xa:[[.6,80,19],[1.9,81,27]], xf:[[.6,91,17.5],[1.9,91,25]], pil1:[[.8,22,51],[1.85,25.2,40]], l2:[[.8,46.5,51],[1.8,47,46.6]], l3:[[.8,57.5,51.2],[1.9,57.5,42]], toi:[[.8,33.5,51],[1.8,33.6,46.6],[2.6,33.6,45.4]], o10:[[.8,69,51],[1.9,69,40]], ctr:[[.8,80,51.3],[1.9,80,40]], ail:[[.8,91,52.5],[1.9,91,41]]}, ball:[[0,{p:[40.5,30.4]}],[.45,{on:'x9'}],[.75,{on:'x9'}],[1.05,{on:'xs1'}],[1.75,{on:'xs1'}],[1.95,{on:'x9'}],[3.9,{on:'x9'}]], ev:[[1.9,'xs1','gr'],[2.65,'x9','gr']], sp:[[.05,.75,'m9','Ligne !','d'],[.8,1.5,'m9','Jeu !','d'],[1.15,1.8,'pil1','J’ai !'],[1.95,2.6,'toi','J’ai !']], fl:[[2.7,3.9,14,47.5,'PLAQUÉ !']]},
      lesson:'Ton pilier est au sol : le bord vide est pour le plus près, toi. « J’ai ! » : si le ballon revient au ras, c’est pour toi.', vig:null }),
    { kind:'choice', side:'def', tag:'Défense · au ras du ruck', ctx:'Le ballon ressort de ton côté : leur joueur fonce au ras du ruck.', q:Q_QUOI, win:[4,21,56,39.2], ruck:D_RUCK,
@@ -521,9 +541,9 @@ POSTS.l3={ name:'3e ligne', nick:'Le Gratteur', col:'#F2AA06', lab:'3L', emb:'gr
   note:'Toi, avant : en retrait dans l’axe de ton 9, jamais entre le 9 et le 10. Il crie « Axe ! » ? Tu arrives lancé.',
   sc:[
    defPlace({ ctx:'Ruck pour eux. Les deux bords du ruck sont déjà gardés.', ents:ex(D_E,['l3']), ideal:[57.5,51.2], zone:[51.2,45.6,12.8,10.8],
-     judge:jLine([51.2,45.6,12.8,10.8],{ok:'Les bords sont gardés : tu vas dans la ligne, en face d’un attaquant libre.', right:'Tu es bien en ligne, mais là c’est la place des arrières. Toi, tu te mets juste à côté de ton pilier.', left:function(x){ return x>=41.5?'Ce bord est déjà gardé par ton pilier : « J’ai ! ». Décale-toi, en face d’un attaquant libre.':'De ce côté, ton talonneur et ton pilier sont déjà là. Le trou est de l’autre côté, là où ils sont nombreux.'; }}),
-     anim:{dur:4.6, tr:{x10:[[.6,56,23.5],[1.75,55.5,37.5]], x9:[[.5,40.6,27.2],[1.0,45,29.5],[1.75,50.5,34.5],[2.5,47,42.5],[2.65,47,43.6]], xc:[[.6,68,21],[1.9,69,28]], xa:[[.6,80,19],[1.9,81,27]], xf:[[.6,91,17.5],[1.9,91,25]], o10:[[.8,69,51],[1.9,69,40]], ctr:[[.8,80,51.3],[1.9,80,40]], ail:[[.8,91,52.5],[1.9,91,41]], pil2:[[.8,46.5,51],[1.8,47,46.6],[2.6,47,45.4]], toi:[[.8,57.5,51.2],[1.85,55.8,40],[2.75,55.8,40.5],[3.4,49.8,41.6]]}, ball:[[0,{p:[40.5,30.4]}],[.45,{on:'x9'}],[.75,{on:'x9'}],[1.05,{on:'x10'}],[1.75,{on:'x10'}],[1.95,{on:'x9'}],[3.45,{on:'x9'}],[3.65,{on:'toi'}],[4.6,{on:'toi'}]], ev:[[1.9,'x10','gr'],[2.65,'x9','gr']], sp:[[.05,.75,'m9','Ligne !','d'],[.8,1.5,'m9','Jeu !','d'],[1.15,1.8,'toi','J’ai !'],[1.95,2.6,'pil2','J’ai !'],[3.0,3.6,'toi','J’ai !']], fl:[[1.95,2.9,55,31,'PLAQUÉ !'],[3.65,4.6,63,58,'BALLON GRATTÉ !']]},
-     lesson:'Tu montes et tu plaques le premier : « J’ai ! ». Puis tu te relèves tout de suite : ballon libre au sol, tu grattes.', vig:'v7' }),
+     judge:jLine([51.2,45.6,12.8,10.8],{ok:'Les bords sont gardés : tu vas dans la ligne, en face d’un attaquant libre.', right:'Tu es bien en ligne, mais tes copains sont déjà là. L’attaquant libre est plus près du ruck, à côté de ton pilier.', left:function(x){ return x>=41.5?'Ce bord est déjà gardé par ton pilier : « J’ai ! ». Décale-toi, en face d’un attaquant libre.':'De ce côté, ton talonneur et ton pilier sont déjà là. Le trou est de l’autre côté, là où ils sont nombreux.'; }}),
+     anim:{dur:4.6, tr:{x10:[[.6,56,23.5],[1.75,55.5,37.5]], x9:[[.5,40.6,27.2],[1.0,45,29.5],[1.75,50.5,34.5],[2.5,47,42.5],[2.65,47,43.6]], xc:[[.6,68,21],[1.9,69,28]], xa:[[.6,80,19],[1.9,81,27]], xf:[[.6,91,17.5],[1.9,91,25]], o10:[[.8,69,51],[1.9,69,40]], ctr:[[.8,80,51.3],[1.9,80,40]], ail:[[.8,91,52.5],[1.9,91,41]], pil2:[[.8,46.5,51],[1.8,47,46.6],[2.6,47,45.4]], toi:[[.8,57.5,51.2],[1.85,55.8,40],[2.75,55.8,40.5],[3.1,52.5,46.6],[3.45,49,46]]}, ball:[[0,{p:[40.5,30.4]}],[.45,{on:'x9'}],[.75,{on:'x9'}],[1.05,{on:'x10'}],[1.75,{on:'x10'}],[1.95,{on:'x9'}],[3.45,{on:'x9'}],[3.65,{on:'toi'}],[4.6,{on:'toi'}]], ev:[[1.9,'x10','gr'],[2.65,'x9','gr']], sp:[[.05,.75,'m9','Ligne !','d'],[.8,1.5,'m9','Jeu !','d'],[1.15,1.8,'toi','J’ai !'],[1.95,2.6,'pil2','J’ai !'],[3.0,3.6,'toi','J’ai !']], fl:[[1.95,2.9,55,31,'PLAQUÉ !'],[3.65,4.6,63,58,'BALLON GRATTÉ !']]},
+     lesson:'Tu montes et tu plaques le joueur en face de toi : « J’ai ! ». Puis tu te relèves tout de suite : ballon libre au sol, tu grattes.', vig:'v7' }),
    { kind:'choice', side:'def', tag:'Défense · après le plaquage', ctx:'Ton copain vient de plaquer. Le porteur est au sol, personne sur le ballon. Tu arrives le premier.', q:Q_QUOI, win:[32,17.5,56,39.2],
      ents:[ T('xg',60,38.2,1), T('xs',67.5,25.5), T('xs2',50,24.5), T('x9',42,27.5), T('xw',81,25),
             U('o10','o10','10',63.4,40.6,1), U('pil2','pil','Pil',43.5,47.5), U('ctr','ctr','Ctr',74,45.8), U('ail','ail','Ail',84.5,47.5), U('toi','l3','3L',54.6,45.2) ],
@@ -554,7 +574,7 @@ POSTS.l3={ name:'3e ligne', nick:'Le Gratteur', col:'#F2AA06', lab:'3L', emb:'gr
 /* ============================ DEMI DE MÊLÉE ============================ */
 POSTS.m9={ name:'Demi de mêlée', nick:'L’Éclair', col:'#CAE268', lab:'9', emb:'eclair', power:'Colle au ballon',
   job:'Tu es collé au ballon : tu le sors vite. En défense, tu gardes l’axe derrière le ruck et tu parles.',
-  def:['Gardien de l’axe','Derrière le ruck, dans l’axe : si ça passe au ras, c’est pour toi. Et tu parles à tes copains.'],
+  def:['Gardien de l’axe','Dans l’axe (juste derrière le ruck, bien en face) : si ça passe au ras (tout près du ruck), c’est pour toi. Et tu parles à tes copains.'],
   att:['Collé au ballon','À chaque ruck, tu sors le ballon vite : au copain qui crie « Axe ! », ou au large.'],
   reps:[['d','Ils ont le ballon.','Derrière le ruck, dans l’axe.'],['d','Ça passe au ras.','C’est pour toi : tu plaques.'],['a','On a le ballon.','Collé au ruck : tu sors le ballon vite, au copain qui crie « Axe ! » ou au large.']],
   defi:'Au prochain plateau, sors 5 ballons sans attendre.',
@@ -569,14 +589,14 @@ POSTS.m9={ name:'Demi de mêlée', nick:'L’Éclair', col:'#CAE268', lab:'9', e
        return ['ok','Derrière le ruck, dans l’axe : si ça passe au ras, c’est pour toi.'];
      },
      anim:{dur:4.0, tr:{x10:[[.6,56,23.5],[1.75,55.5,37.5]], x9:[[.5,40.6,27.2],[1.0,45,29.5],[1.75,50.5,34.5],[2.4,45,44],[2.9,42.5,52.5],[3.0,42.2,53.4]], xc:[[.6,68,21],[1.9,69,28]], xa:[[.6,80,19],[1.9,81,27]], xf:[[.6,91,17.5],[1.9,91,25]], o10:[[.8,69,51],[1.9,69,40]], ctr:[[.8,80,51.3],[1.9,80,40]], ail:[[.8,91,52.5],[1.9,91,41]], l3:[[.8,57.5,51.2],[1.85,55.8,40]], pil2:[[.8,46.5,51],[1.8,47,46.6],[2.35,50.5,45]], toi:[[.8,40.4,58.5],[2.0,40.6,57.4],[2.95,42,55.4]]}, ball:[[0,{p:[40.5,30.4]}],[.45,{on:'x9'}],[.75,{on:'x9'}],[1.05,{on:'x10'}],[1.75,{on:'x10'}],[1.95,{on:'x9'}],[3.9,{on:'x9'}]], ev:[[1.9,'x10','gr'],[3.0,'x9','gr']], sp:[[.05,.75,'toi','Ligne !','d'],[.8,1.5,'toi','Jeu !','d'],[1.15,1.8,'l3','J’ai !'],[2.35,2.95,'toi','J’ai !','d']], fl:[[1.95,2.9,55,31,'PLAQUÉ !'],[2.2,2.95,66,58,'ÇA PASSE AU RAS'],[3.0,4.0,62,64,'PLAQUÉ !']]},
-     lesson:'Tu appelles la ligne : « Ligne ! », puis « Jeu ! ». Et tu restes derrière le ruck, dans l’axe : si ça passe au ras, c’est pour toi.', vig:'v1', vsteps:V_PLQ }),
+     lesson:'Le plus près du ballon crie «&nbsp;Jeu&nbsp;!&nbsp;», et ta ligne monte. Toi, tu restes derrière le ruck, dans l’axe&nbsp;: si ça passe au ras, c’est pour toi.', vig:'v1', vsteps:V_PLQ }),
    { kind:'choice', side:'def', tag:'Défense · tu diriges', ctx:'Ils ont le ballon. Il y a un trou dans ta ligne, entre le pilier et le 10.', q:Q_QUOI, win:[26,21.5,56,39.2], ruck:D_RUCK,
      ents:[ T('xg',40,36.4,1), T('xr1',37.2,33.2), T('xr2',43,33), T('x9',40.6,27.2), T('x10',56,26), T('xc',68,25.5), T('xa',79,26),
             U('l2','l3','3L',42.8,39.6,1), U('tal','tal','Tal',33.5,51), U('pil1','pil','Pil',22,51), U('pil2','pil','Pil',46,51), U('l3','l3','3L',63.4,56.4), U('o10','o10','10',69,51), U('ctr','ctr','Ctr',79,51.3), U('toi','m9','9',39.5,57.6) ],
      ball:{p:[40.5,30.4]},
-     choices:[{k:'a', t:'Je parle', s:'J’appelle un copain dans le trou', v:'ok', th:[['o',12,16,'#FF6A3D'],['o',60,16,'#A6E06A'],['o',52,34,'#F2AA06'],['a',47,30,39,20],['m',26,40],['t',38,45,'!']], fb:'Tu vois le trou, tu parles fort : ton 3e ligne le bouche.'},{k:'b', t:'Je vais dans le ruck', s:'Je pousse avec les avants', v:'no', th:[['r',36,22],['o',31,24,'#FE8A00'],['m',41.5,26]], fb:['Le ruck est perdu : personne n’y va.','Ton travail : voir les trous et parler.']},{k:'c', t:'Je bouche le trou moi-même', s:'Je quitte l’axe du ruck', v:'near', th:[['o',12,16,'#FF6A3D'],['o',60,16,'#A6E06A'],['o',52,34,'#F2AA06'],['m',26,40],['a',31,36,36,20]], fb:['Ton 3e ligne est tout près : si tu quittes l’axe, plus personne derrière le ruck si ça passe au ras.','Appelle-le : il bouche le trou. Tu n’y vas toi-même que s’il n’y a personne.']}],
+     choices:[{k:'a', t:'Je parle', s:'J’appelle un copain dans le trou', v:'ok', th:[['o',12,16,'#FF6A3D'],['o',60,16,'#A6E06A'],['o',52,34,'#F2AA06'],['a',47,30,39,20],['m',26,40],['t',38,45,'!']], fb:'Tu vois le trou, tu parles fort : ton 3e ligne le bouche.'},{k:'b', t:'Je monte dans la ligne', s:'Comme les autres', v:'no', th:[['o',12,18,'#FF6A3D'],['o',60,18,'#A6E06A'],['m',36,18],['a',36,42,36,27]], fb:['Dans la ligne, plus personne derrière le ruck si ça passe au ras.','Ton travail : voir les trous et parler.']},{k:'c', t:'Je bouche le trou moi-même', s:'Je quitte l’axe du ruck', v:'near', th:[['o',12,16,'#FF6A3D'],['o',60,16,'#A6E06A'],['o',52,34,'#F2AA06'],['m',26,40],['a',31,36,36,20]], fb:['Ton 3e ligne est tout près : si tu quittes l’axe, plus personne derrière le ruck si ça passe au ras.','Appelle-le : il bouche le trou. Tu n’y vas toi-même que s’il n’y a personne.']}],
      anim:{dur:2.8, tr:{ l3:[[.7,63.4,56.4],[1.7,57.5,51.2]] }, ball:[[0,{p:[40.5,30.4]}],[2.8,{p:[40.5,30.4]}]], sp:[[.2,1.4,'toi','Ligne !']], fl:[[1.8,2.8,57.5,57.6,'TROU BOUCHÉ']]},
-     lesson:'Tu es le seul à tout voir. Un trou ? Tu appelles un copain, tout de suite et fort, et tu restes dans l’axe. S’il n’y a personne, c’est toi qui y vas.', vig:null },
+     lesson:'Derrière le ruck, tu vois toute ta ligne. Un trou ? Tu appelles un copain, tout de suite et fort, et tu restes dans l’axe. S’il n’y a personne, c’est toi qui y vas.', vig:null },
    attPlace({ tag:'Attaque · ruck gagné', ctx:'Ruck gagné : le ballon est au sol, derrière tes avants.', ruck:A2_RUCK, tagBelow:true,
      ents:A2_T.concat(ex(A2_U,['m9'])), ball:A2_BALL, start:[14,76], ideal:[44,52.6], zone:[39.5,47.4,11,7.8],
      judge:function(x,y){
@@ -609,7 +629,7 @@ POSTS.o10={ name:'Demi d’ouverture', nick:'Le Stratège', col:'#A6E06A', lab:'
   defi:'Au prochain plateau, reçois 3 ballons en profondeur, lancé.',
   sc:[
    defPlace({ ents:ex(D_E,['o10']), ideal:[69,51], zone:[63.2,45.6,11.6,10.8],
-     judge:jLine([63.2,45.6,11.6,10.8],{ok:'En ligne, entre ton 3e ligne et ton centre.',left:'Là, c’est la place des avants. Toi, tu es le premier des arrières dans la ligne.',right:'Tu es en ligne, mais trop loin&nbsp;: il y a un trou à côté de ton 3e ligne.'}),
+     judge:jLine([63.2,45.6,11.6,10.8],{ok:'En ligne, entre ton 3e ligne et ton centre.',left:'Là, des copains sont déjà en place. L’attaquant libre est entre ton 3e ligne et ton centre.',right:'Tu es en ligne, mais trop loin&nbsp;: il y a un trou à côté de ton 3e ligne.'}),
      anim:{dur:3.4, tr:{pil2:[[.8,46.5,51],[1.8,47,46.6]], l3:[[.7,57.5,51.2],[1.8,57.2,40]], x10:[[.7,56,23.5],[1.5,56.6,30]], xc:[[.7,68,21],[1.3,68.4,26],[2.1,68.8,32.5]], toi:[[.7,69,51],[2.1,69,36]], ctr:[[.7,80,51.3],[2.1,80,36]], ail:[[.7,91,52.5],[2.1,91,38]], xa:[[.7,80,19],[2.1,81,26]], xf:[[.7,91,17.5],[2.1,91,24]]}, ball:[[0,{p:[40.5,30.4]}],[.4,{on:'x9'}],[.6,{on:'x9'}],[1.05,{on:'x10'}],[1.3,{on:'x10'}],[1.7,{on:'xc'}],[3.4,{on:'xc'}]], ev:[[2.15,'xc','gr']], sp:[[.05,.75,'m9','Ligne !','d'],[.8,1.5,'m9','Jeu !','d'],[1.5,2.1,'toi','J’ai !']], fl:[[2.2,3.4,62,22,'PLAQUÉ !']]},
      lesson:'En défense, tu montes vite avec la ligne : « Ligne ! », puis « Jeu ! ». Tu ne les attends pas, tu plaques le joueur en face de toi.', vig:'v1', vsteps:['Je monte en ligne, avec les copains','J’avance, oreille sur son dos, cercle de fer','Je me relève tout de suite'] }),
    { kind:'choice', side:'def', tag:'Défense · leur 10 reçoit', ctx:'Leur 10 reçoit le ballon. Tes copains sont en ligne.', q:Q_QUOI, win:[40,17,56,39.2],
@@ -645,20 +665,20 @@ POSTS.o10={ name:'Demi d’ouverture', nick:'Le Stratège', col:'#A6E06A', lab:'
   ] };
 
 /* ============================ CENTRE ============================ */
-POSTS.ctr={ name:'Centre', nick:'Le Perforateur', col:'#7FD67A', lab:'Ctr', emb:'perce', power:'Perce',
+POSTS.ctr={ name:'Centre', nick:'Le Perforateur', col:'#7FD67A', lab:'Ctr', emb:'perce', power:'Droit',
   job:'Tu attaques la ligne tout droit et tu fais jouer tes copains autour de toi.',
-  def:['Avec ton 10','Tu montes à sa hauteur, épaule contre épaule, et tu plaques.'],
-  att:['Fixer ou percer','Tu cours Droit pour fixer ton défenseur, puis tu Cherches un copain. S’il glisse, tu Perces.'],
-  reps:[['d','Ils ont le ballon.','En ligne, entre ton 10 et ton ailier.'],['d','Ton 10 monte.','Tu montes à sa hauteur.'],['a','On a le ballon.','Droit pour fixer, puis Cherche. Il glisse ? Perce.']],
+  def:['Avec ton 10','Tu montes à la même hauteur que ton 10, sur la même ligne, et tu plaques.'],
+  att:['Fixer, puis Droit','Tu cours Droit pour fixer ton défenseur, puis tu Cherches un copain. S’il glisse, tu continues Droit.'],
+  reps:[['d','Ils ont le ballon.','En ligne, entre ton 10 et ton ailier.'],['d','Ton 10 monte.','Tu montes à sa hauteur.'],['a','On a le ballon.','Droit pour fixer, puis Cherche. Il glisse ? Droit.']],
   defi:'Au prochain plateau, cours 3 fois Droit avant de donner.',
   sc:[
    defPlace({ ents:ex(D_E,['ctr']), ideal:[80,51.3], zone:[74.4,45.6,11.2,10.8],
      judge:jLine([74.4,45.6,11.2,10.8],{ok:'En ligne, entre ton 10 et ton ailier.',left:'Tu es en ligne, mais ton 10 est déjà là. Décale-toi vers l’extérieur.',right:'Là, c’est le couloir de ton ailier. Toi, tu es entre le 10 et lui.'}),
      anim:{dur:4.1, tr:{pil2:[[.8,46.5,51],[1.8,47,46.6]], l3:[[.75,57.5,51.2],[1.8,57.2,40]], x10:[[.7,56,23.5],[1.5,56.6,30]], xc:[[.7,68,21],[1.9,67.4,29]], xa:[[.7,80,19],[1.7,80.4,26],[2.6,80.6,32.5]], xf:[[.7,91,17.5],[2.6,91,27]], o10:[[.8,69,51],[2.4,69,36.5]], toi:[[.8,80,51.3],[2.6,80.5,36]], ail:[[.8,91,52.5],[2.6,91,38]]}, ball:[[0,{p:[40.5,30.4]}],[.4,{on:'x9'}],[.6,{on:'x9'}],[1.05,{on:'x10'}],[1.3,{on:'x10'}],[1.65,{on:'xc'}],[1.9,{on:'xc'}],[2.25,{on:'xa'}],[4.1,{on:'xa'}]], ev:[[2.65,'xa','gr']], sp:[[.05,.75,'m9','Ligne !','d'],[.8,1.5,'m9','Jeu !','d'],[2.0,2.6,'toi','J’ai !']], fl:[[2.7,4.1,66,20,'PLAQUÉ !']]},
-     lesson:'En défense, tu montes vite à la hauteur de ton 10, épaule contre épaule. Tu ne les attends pas : tu plaques le joueur en face de toi.', vig:'v1', vsteps:['Je monte à la hauteur de mon 10','J’avance, oreille sur son dos, cercle de fer','Je me relève tout de suite'] }),
+     lesson:'En défense, tu montes vite à la même hauteur que ton 10, sur la même ligne. Tu ne les attends pas : tu plaques le joueur en face de toi.', vig:'v1', vsteps:['Je monte à la hauteur de mon 10','J’avance, oreille sur son dos, cercle de fer','Je me relève tout de suite'] }),
    { kind:'choice', side:'def', tag:'Défense · ton 10 monte', ctx:'Leur 10 reçoit le ballon. Ton 10 monte avec la ligne.', q:Q_QUOI, win:[40,17,56,39.2],
      ents:ex(BK_E,['ctr']).concat([U('toi','ctr','Ctr',80,51.3)]), ball:{on:'x10'},
-     choices:[{k:'a', t:'Je monte avec lui', s:'À sa hauteur, épaule contre épaule', v:'ok', th:[['o',12,36,'#F2AA06'],['o',28,36,'#A6E06A'],['m',46,36],['o',62,36,'#57C98A'],['a',12,28,12,20],['a',28,28,28,20],['a',46,27,46,18],['a',62,28,62,20]], fb:'À la même hauteur que ton 10 : pas de trou entre vous.'},{k:'b', t:'Je reste derrière', s:'Au cas où il rate', v:'no', th:[['o',12,20,'#F2AA06'],['o',28,20,'#A6E06A'],['o',62,20,'#57C98A'],['m',46,40],['t',58,45,'…']], fb:['Derrière, c’est l’arrière. En restant derrière, tu laisses un trou à côté de ton 10.','Monte avec lui, épaule contre épaule.']},{k:'c', t:'Je me rapproche du ruck', s:'Je vais aider les avants', v:'no', th:[['r',12,28],['o',34,28,'#A6E06A'],['m',56,28],['a',48,28,42,28]], fb:['Près du ruck, il y a déjà les gardiens et ton 9.','Garde ta place dans la ligne, à côté de ton 10.']}],
+     choices:[{k:'a', t:'Je monte avec lui', s:'À la même hauteur que ton 10, sur la même ligne', v:'ok', th:[['o',12,36,'#F2AA06'],['o',28,36,'#A6E06A'],['m',46,36],['o',62,36,'#57C98A'],['a',12,28,12,20],['a',28,28,28,20],['a',46,27,46,18],['a',62,28,62,20]], fb:'À la même hauteur que ton 10 : pas de trou entre vous.'},{k:'b', t:'Je reste derrière', s:'Au cas où il rate', v:'no', th:[['o',12,20,'#F2AA06'],['o',28,20,'#A6E06A'],['o',62,20,'#57C98A'],['m',46,40],['t',58,45,'…']], fb:['Derrière, c’est l’arrière. En restant derrière, tu laisses un trou à côté de ton 10.','Monte avec lui : à la même hauteur que ton 10, sur la même ligne.']},{k:'c', t:'Je me rapproche du ruck', s:'Je vais aider les avants', v:'no', th:[['r',12,28],['o',34,28,'#A6E06A'],['m',56,28],['a',48,28,42,28]], fb:['Près du ruck, il y a déjà les gardiens et ton 9.','Garde ta place dans la ligne, à côté de ton 10.']}],
      anim:{dur:2.6, tr:foc(BK_TR,'ctr'), ball:[[0,{on:'x10'}],[2.6,{on:'x10'}]], ev:[[1.5,'x10','gr']], fl:[[.9,2.6,72,51.6,'ENSEMBLE']]},
      lesson:'Tu défends avec ton 10 : même hauteur, même vitesse. Personne ne passe entre vous.', vig:null },
    attPlace({ tag:'Attaque · ruck gagné', ctx:'Ruck gagné. Le ballon va partir vers ton 10.', ruck:A3_RUCK,
@@ -683,7 +703,7 @@ POSTS.ctr={ name:'Centre', nick:'Le Perforateur', col:'#7FD67A', lab:'Ctr', emb:
      anim:{dur:2.6, tr:{ toi:[[.1,60,54],[.9,60.4,46.6]], xd:[[.1,60,39.5],[.9,60.6,43.4]], ail:[[.3,75,58],[1.3,74,48],[2.4,74.5,32]], xi:[[.5,48,41],[1.6,54,44]] },
        ball:[[0,{on:'toi'}],[.9,{on:'toi'}],[1.3,{on:'ail'}],[2.6,{on:'ail'}]], fl:[[.2,.95,49.5,50,'DROIT'],[1.0,2.6,62,60.6,'CHERCHE']]},
      lesson:'Droit → Cherche&nbsp;: d’abord tu fixes ton défenseur en courant sur lui, ensuite tu donnes.', vig:null,
-     alt:{ctx:'Tu as le ballon. Le défenseur en face de toi glisse vers ton ailier.', ents:[ T('xd',70,42), T('xi',48,41), T('xj',41,45.5), U('ail','ail','Ail',75,58), U('o10','o10','10',47,58), U('toi','ctr','Ctr',60,54) ], choices:[{k:'a', t:'Droit, puis je donne', s:'Je le fixe, et Cherche', v:'near', th:[['x',28,9],['m',28,42],['o',54,44,'#57C98A'],['a',28,33.5,28,21],['a',35,23,49,36]], fb:['Le défenseur est déjà parti sur ton ailier : ta passe arrive sur lui.','Le trou est devant toi : Perce !']},{k:'b', t:'Perce', s:'Je garde et je passe dans le trou', v:'ok', th:[['x',56,12],['m',28,42],['o',56,44,'#57C98A'],['a',28,33.5,28,10]], fb:'Le défenseur a glissé sur ton ailier : le trou est devant toi, tu passes.'},{k:'c', t:'Je donne tout de suite', s:'De loin, sans courir', v:'no', th:[['x',28,9],['m',28,42],['o',54,44,'#57C98A'],['a',36,42.5,46.5,43.5]], fb:['Ton ailier a un défenseur sur lui : il serait plaqué tout de suite.','Le trou est devant toi : Perce !']}], anim:{dur:2.6, tr:{toi:[[.1,60,54],[.8,60.4,46],[1.8,61,33],[2.6,61.5,31]], xd:[[.1,70,42],[.8,72.5,45]], ail:[[.3,75,58],[1.3,76,49]], xi:[[.5,48,41],[1.6,53,40]]}, ball:[[0,{on:'toi'}],[2.6,{on:'toi'}]], fl:[[.8,2.6,49,49,'PERCE']]}, lesson:'Ton défenseur reste sur toi ? Droit → Cherche. Il glisse sur ton ailier ? Le trou est pour toi : Perce.'} }
+     alt:{ctx:'Tu as le ballon. Le défenseur en face de toi glisse vers ton ailier.', ents:[ T('xd',70,42), T('xi',48,41), T('xj',41,45.5), U('ail','ail','Ail',75,58), U('o10','o10','10',47,58), U('toi','ctr','Ctr',60,54) ], choices:[{k:'a', t:'Droit, puis je donne', s:'Je le fixe, et Cherche', v:'near', th:[['x',28,9],['m',28,42],['o',54,44,'#57C98A'],['a',28,33.5,28,21],['a',35,23,49,36]], fb:['Le défenseur est déjà parti sur ton ailier : ta passe arrive sur lui.','Le trou est devant toi : Droit !']},{k:'b', t:'Droit', s:'Je garde et je passe dans le trou', v:'ok', th:[['x',56,12],['m',28,42],['o',56,44,'#57C98A'],['a',28,33.5,28,10]], fb:'Le défenseur a glissé sur ton ailier : le trou est devant toi, tu passes.'},{k:'c', t:'Je donne tout de suite', s:'De loin, sans courir', v:'no', th:[['x',28,9],['m',28,42],['o',54,44,'#57C98A'],['a',36,42.5,46.5,43.5]], fb:['Ton ailier a un défenseur sur lui : il serait plaqué tout de suite.','Le trou est devant toi : Droit !']}], anim:{dur:2.6, tr:{toi:[[.1,60,54],[.8,60.4,46],[1.8,61,33],[2.6,61.5,31]], xd:[[.1,70,42],[.8,72.5,45]], ail:[[.3,75,58],[1.3,76,49]], xi:[[.5,48,41],[1.6,53,40]]}, ball:[[0,{on:'toi'}],[2.6,{on:'toi'}]], fl:[[.8,2.6,49,49,'DROIT']]}, lesson:'Ton défenseur reste sur toi ? Droit → Cherche. Il glisse sur ton ailier ? Le trou est pour toi : Droit.'} }
   ] };
 
 /* ============================ AILIER ============================ */
@@ -717,7 +737,7 @@ POSTS.ail={ name:'Ailier', nick:'La Flèche', col:'#57C98A', lab:'Ail', emb:'ail
 /* ============================ ARRIÈRE ============================ */
 POSTS.arr={ name:'Arrière', nick:'Le Dernier Rempart', col:'#33BFA8', lab:'15', emb:'rempart', power:'Relance',
   job:'Tu es derrière, dans l’axe du ruck, pour rattraper ce qui passe. Et en attaque, tu viens faire un joueur en plus.',
-  def:['Dans l’axe, 2e rideau','Derrière la ligne, dans l’axe du ruck : tu couvres le petit côté et tout ce qui passe.'],
+  def:['Dans l’axe, 3e rideau','3e rideau : tout derrière, le dernier défenseur. Derrière la ligne, dans l’axe du ruck : tu couvres les deux côtés et tout ce qui passe.'],
   att:['Un joueur en plus','Tu entres dans la ligne, lancé, pour faire un de plus. Ballon récupéré : tu retrouves tes soutiens.'],
   reps:[['d','Ils ont le ballon.','Derrière, dans l’axe du ruck.'],['d','Un joueur perce.','Tu avances face à lui et tu plaques.'],['a','On a le ballon.','Entre ton centre et ton ailier, en profondeur. Ballon récupéré : vers tes soutiens.']],
   defi:'Au prochain plateau, entre 2 fois dans la ligne d’attaque.',
@@ -731,14 +751,14 @@ POSTS.arr={ name:'Arrière', nick:'Le Dernier Rempart', col:'#33BFA8', lab:'15',
        return ['ok','Derrière, dans l’axe du ruck : tu couvres le petit côté et tout ce qui passe.'];
      },
      anim:{dur:3.6, tr:{pil2:[[.8,46.5,51],[1.8,47,46.6]], l3:[[.8,57.5,51.2],[1.9,57.2,42]], o10:[[.8,69,51],[1.9,69,40]], ctr:[[.8,80,51.3],[1.9,80,40]], ail:[[.8,91,52.5],[1.9,91,41]], x10:[[.7,56,23.5],[1.3,56.4,31]], xc:[[.7,68,21],[1.9,69,29]], xa:[[.7,80,19],[1.9,81,29]], xf:[[.7,91,17.5],[1.9,91,25]], toi:[[.7,40,73],[1.6,25,67.6],[3.2,16,60]]}, ball:[[0,{p:[40.5,30.4]}],[.4,{on:'x9'}],[.7,{on:'x9'}],[1.6,{p:[25,65.6]}],[1.8,{on:'toi'}],[3.6,{on:'toi'}]], fl:[[.75,1.6,16,40,'COUP DE PIED'],[1.8,3.6,30,81,'TU RELANCES']]},
-     lesson:'En défense, tu es derrière, dans l’axe du ruck : tu couvres le petit côté et tout ce qui passe, coups de pied et percées.', vig:null }),
+     lesson:'En défense, tu es derrière, dans l’axe du ruck : tu couvres le petit côté et le grand côté, coups de pied et percées. Le petit côté, c’est le côté fermé ; le grand côté, c’est le côté ouvert.', vig:null }),
    { kind:'choice', side:'def', tag:'Défense · il a percé', ctx:'Leur porteur a percé la ligne. Il arrive sur toi.', q:Q_QUOI, win:[34,31.5,56,39.2],
      ents:[ T('xp',66,45.5), T('xq',51.5,38.5), T('xr',78,38), U('o10','o10','10',58,41.5), U('ctr','ctr','Ctr',73,41), U('l3','l3','3L',47.5,42.5), U('toi','arr','15',62,66) ],
      ball:{on:'xp'},
-     choices:[{k:'a', t:'J’avance et je le plaque', s:'J’avance face à lui, je lui ferme le passage', v:'ok', th:[['x',36,9],['b',40.5,11.5],['m',36,40],['a',36,31,36,19]], fb:'Tu avances face à lui, il n’a plus de place pour passer : tu le plaques, l’essai est sauvé.'},{k:'b', t:'Je recule', s:'Pour attendre les copains', v:'no', th:[['x',36,9],['b',40.5,11.5],['m',36,29],['a',36,38,36,48]], fb:['En reculant, tu lui donnes de la place et de la vitesse : il te déborde.','Avance face à lui pour lui fermer le passage, puis plaque.']},{k:'c', t:'J’attends sans bouger', s:'Je le laisse venir', v:'no', th:[['x',36,9],['b',40.5,11.5],['m',36,38],['t',50,43,'…']], fb:['À l’arrêt, il te déborde facilement.','Avance face à lui pour lui fermer le passage.']}],
+     choices:[{k:'a', t:'J’avance et je le plaque', s:'J’avance face à lui, puis à petits pas', v:'ok', th:[['x',36,9],['b',40.5,11.5],['m',36,40],['a',36,31,36,19]], fb:'Tu avances face à lui, il n’a plus de place pour passer : tu le plaques, l’essai est sauvé.'},{k:'b', t:'Je recule', s:'Pour attendre les copains', v:'no', th:[['x',36,9],['b',40.5,11.5],['m',36,29],['a',36,38,36,48]], fb:['En reculant, tu lui donnes de la place et de la vitesse : il te déborde.','Avance face à lui pour lui fermer le passage, puis plaque.']},{k:'c', t:'J’attends sans bouger', s:'Je le laisse venir', v:'no', th:[['x',36,9],['b',40.5,11.5],['m',36,38],['t',50,43,'…']], fb:['À l’arrêt, il te déborde facilement.','Avance face à lui pour lui fermer le passage.']}],
      anim:{dur:2.5, tr:{ xp:[[0,66,45.5],[1.2,64.2,58.4]], toi:[[.1,62,66],[1.2,63.4,61.4]], o10:[[.2,58,41.5],[2.0,60,53]], ctr:[[.2,73,41],[2.0,70,53]], l3:[[.2,47.5,42.5],[2.0,54,54]] },
        ball:[[0,{on:'xp'}],[2.5,{on:'xp'}]], ev:[[1.2,'xp','gr']], sp:[[.3,1.0,'toi','J’ai !']], fl:[[1.25,2.5,78,62.6,'PLAQUÉ !']]},
-     lesson:'Un joueur perce : tu ne recules pas. Tu avances face à lui pour lui fermer le passage, puis tu plaques.', vig:'v1', vsteps:['J’avance face à lui : je ferme le passage','J’avance, oreille sur son dos, cercle de fer','Je me relève tout de suite'] },
+     lesson:'Un joueur perce : tu ne recules pas. Tu avances face à lui pour lui fermer le passage, tu regardes ses hanches, puis tu plaques.', vig:'v1', vsteps:['J’avance face à lui : je ferme le passage','J’avance, oreille sur son dos, cercle de fer','Je me relève tout de suite'] },
    attPlace({ tag:'Attaque · ruck gagné', ctx:'Ruck gagné. Tes arrières vont lancer le jeu.', q:'Où entres-tu dans la ligne&nbsp;?', ruck:A3_RUCK,
      ents:A3_T.concat(ex(A3_U,['arr'],{ail:[90,67]})), ball:A3_BALL, start:[44,77.5], ideal:[75,69], zone:[64,63,23,13.5],
      judge:function(x,y){
@@ -878,7 +898,7 @@ var E3=(function(){
     s+='</g>';
     return {z:z,s:s,W:W,A:A,hd:hd,r:r,w:w};
   }
-  function ballS(c,p){ var q=pj(c,p); if(!q) return null; var z=tc(c,p)[2],rx=cl(c.F*.15/z,2.2,26);
+  function ballS(c,p,k){ var q=pj(c,p); if(!q) return null; var z=tc(c,p)[2],rx=cl(c.F*.15/z,2.2,26)*(k||1);
     return {z:z-.08,s:'<ellipse cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" rx="'+f1(rx)+'" ry="'+f1(rx*.62)+'" transform="rotate(-22 '+f1(q[0])+' '+f1(q[1])+')" fill="#fff" stroke="#070A12" stroke-width="'+f1(Math.max(1,rx*.16))+'"/>'}; }
   function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
   function tw(t,fs){ return String(t).length*fs*.56+14; }
@@ -903,7 +923,7 @@ var E3=(function(){
   function draw(svg,c,figs,o){ o=o||{};
     var s=ground(c,o)+(o.under||''), L=[];
     figs.forEach(function(f){ var r=fig(c,f); if(r){ L.push(r); f.R=r; } else f.R=null; });
-    (o.balls||[]).forEach(function(p){ var r=ballS(c,p); if(r) L.push(r); });
+    (o.balls||[]).forEach(function(p){ var r=p&&ballS(c,p,o.ballK); if(r) L.push(r); });
     L.sort(function(a,b){ return b.z-a.z; }).forEach(function(r){ s+=r.s; });
     s+=o.over||''; svg.innerHTML=s; }
 
@@ -1081,12 +1101,6 @@ function tvStatic(sc){
   be.setAttribute('transform','translate('+p[0]+' '+p[1]+')');
 }
 
-/* ------------------------------------------------------------------ */
-/* État et écrans */
-var PRE=.55, SLOW=.6, GAP=.9;
-var S={scr:'pick',post:'l3',i:0,phase:'ask',pos:null,res:[null,null,null,null],fb:'',pick:null,view:'top',defi:false,auto:false,alt:false,round:0,ord:{}};
-var raf=0, tmo=0;
-
 /* ---- mini.js ---- */
 function mini(ps){
   var s='<svg viewBox="0 0 72 52" aria-hidden="true"><rect width="72" height="52" fill="#0B231E"/>';
@@ -1107,89 +1121,73 @@ function mini(ps){
 
 /* ---- app1.js ---- */
 /* =====================================================================
-   RÉGLAGES DU 25/11 : les 4 points à trancher avec les éducs se changent ici (ou dans le menu « ? »).
+   LA PAGE DANS L'APPLI (v94) : trois façons de l'ouvrir
+   - « enfant » (?enfant=1, dans l'iframe de l'appli) : le poste vient de l'appli (le principal de sa fiche), pas de choix
+     de poste ; chaque étape, au premier passage, part vers l'appli (message « etape ») ; reprise à la première étape non faite.
+   - « éduc » (?educ=1, dans l'iframe de l'espace éduc) : les 8 postes, « Mon avis », la planche des poses ; rien n'est enregistré.
+   - « seule » (ouverte hors de l'appli) : comme l'éduc, sans « Mon avis » ; rien n'est enregistré.
+   La page ne connaît ni session ni date d'ouverture : c'est l'appli qui décide, et qui lui donne les dates (message « init »).
    ===================================================================== */
-var CFG={
-  quiJeu:'m9',          /* qui annonce « Ligne ! » puis « Jeu ! » : 'm9' (le 9), 'o10' (le 10), 'toi' (chaque joueur de la ligne) */
-  ailier:'reste',       /* l'ailier quand le jeu part de l'autre côté : 'reste' (de son côté) ou 'ouvert' (toujours côté ouvert, l'arrière côté fermé) */
-  perce:'droit',        /* « Perce » remplacé par « Droit » dans les textes du centre : 'droit' ou 'perce' (textes d'origine) */
-  ouverture:'2026-11-28', suivante:'2026-12-05',
-  seances:[['2026-11-25','Entraînement'],['2026-11-28','Séance du samedi'],['2026-12-02','Entraînement'],['2026-12-05','Séance du samedi'],['2026-12-09','Entraînement'],['2026-12-12','Séance du samedi'],['2026-12-16','Entraînement']]
-};
-/* Le 9 en défense « derrière le ruck, dans l'axe » et « regarde ses hanches » : textes dans POSTS.m9 et HANCHES, à corriger sur place. */
+var QS = {}; (location.search||'').replace(/^\?/,'').split('&').forEach(function(kv){ if(!kv) return; var i=kv.indexOf('='), k=i<0?kv:kv.slice(0,i), v=i<0?'':kv.slice(i+1); try{ QS[decodeURIComponent(k)]=decodeURIComponent(v.replace(/\+/g,' ')); }catch(e){} });
+var DANS_APPLI = window.parent!==window;
+var MODE = DANS_APPLI&&QS.enfant==='1'?'enfant':DANS_APPLI&&QS.educ==='1'?'educ':'seule';
+var ENFANT = MODE==='enfant', EDUC = MODE==='educ';
+var MQL = EDUC?'Essai éducs':'Aperçu';
+function versAppli(m){ if(!DANS_APPLI) return false; try{ window.parent.postMessage(m,location.origin); return true; }catch(e){ return false; } }
 
-/* Objectifs de match, mission 1 (doc du Projet « objectifs-match », proposition du 23/11 à relire avec les éducs) */
-var OBJ={
-  pil:'Ruck pour eux : un bord est vide et je suis le plus près, je le garde et je dis « J’ai ! ».',
-  tal:'Ruck pour eux : un bord est vide et je suis le plus près, je le garde et je dis « J’ai ! ».',
-  l3:'Je monte avec la ligne et je plaque le premier. Puis je me relève tout de suite.',
-  m9:'À chaque ruck pour eux, je me place derrière, dans l’axe, et j’appelle : « Ligne ! » puis « Jeu ! ».',
-  o10:'Au « Jeu ! », je monte avec ma ligne, à la même hauteur, et je plaque le joueur en face de moi.',
-  ctr:'Je monte à la hauteur de mon 10, épaule contre épaule : personne ne passe entre nous.',
-  ail:'Au bout de la ligne, je monte en même temps que les copains : je ne reste pas derrière.',
-  arr:'À chaque ruck pour eux, je me replace derrière ma ligne, dans l’axe du ruck.'
-};
-var OBJ2={pil:'Ruck gagné : je me replace en retrait, dans l’axe de mon 9. Il crie « Axe ! », j’arrive lancé et j’avance debout.',tal:'Au ruck, je regarde avant d’y aller : mon copain tient bon, je me replace ; il se fait pousser, je l’aide.',l3:'Je suis le porteur dans son Axe : il me donne le ballon, j’attaque ; il est plaqué, je protège.',m9:'À chaque ruck gagné, je regarde avant de ramasser, puis je sors le ballon vite : « Axe ! » ou « Plus ! ».',o10:'Je me place en profondeur pour recevoir le ballon lancé.',ctr:'Avec le ballon, je cours Droit sur mon défenseur avant de donner : Droit, puis Cherche.',ail:'Je reste large et en profondeur pour recevoir le ballon lancé.',arr:'Quand on attaque, j’entre dans la ligne, lancé, entre mon centre et mon ailier.'};
-var MOTS={pil:['« J’ai ! » quand je garde un bord du ruck ou que je plaque','« Axe ! » quand j’arrive lancé au ras'],tal:['« J’ai ! » quand je garde un bord du ruck ou que je plaque','« Axe ! » quand je suis le plus près du porteur'],l3:['« J’ai ! » quand je plaque ou que je gratte','« Axe ! » quand je suis dans l’axe du porteur'],m9:['« Ligne ! » puis « Jeu ! », et j’appelle un copain pour boucher un trou','« Axe ! » pour le jeu au ras, « Plus ! » pour le large'],o10:['« J’ai ! » sur le joueur en face de moi','« Plus ! » quand j’écarte le jeu'],ctr:['« J’ai ! » sur le joueur en face de moi','« Axe ! » quand je soutiens le porteur'],ail:['« J’ai ! » sur le joueur en face de moi','« Axe ! » quand je soutiens le porteur'],arr:['« J’ai ! » quand je prends le joueur qui a percé','« Axe ! » quand je suis mon ailier']};
-/* Où est « TOI » dans la scène commune de défense sur ruck (D_E) : l'entité du poste */
-var TOI_ID={pil:'pil2',tal:'tal',l3:'l3',m9:'m9',o10:'o10',ctr:'ctr',ail:'ail',arr:'arr'};
-var HANCHES={tete:'Sa tête et ses épaules peuvent faire une feinte. Ses hanches, elles, vont là où il va : regarde-les.',ballon:'Le ballon bouge dans ses mains et peut partir en passe. Ses hanches vont là où il va : regarde-les.',pieds:'Ses pieds changent vite de direction. Ses hanches vont là où il va : regarde-les, c’est là que va ton épaule.',hanches:'Ses hanches vont là où il va, même quand sa tête fait une feinte. Et c’est là que va ton épaule : sur sa taille.'};
+/* Dates de la mission : celles de l'appli (message « init »), sinon celles-ci (page seule). Heure de Paris. */
+var CFG={ mission:'m1', ouverture:'2026-12-05', suivante:'2026-12-12', rdv:'2026-12-09', auj:'' };
+var SEANCES={'2026-12-09':'Entraînement','2026-12-12':'Séance du samedi'};
+function aujParis(){ if(CFG.auj) return CFG.auj; try{ return new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris'}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } }
+
+/* Objectifs de match, mission 1 : missions-postes/objectifs.js (le même texte sur l'Accueil de l'enfant et pour les éducs) */
+var OBJ=(window.MC_OBJECTIFS&&window.MC_OBJECTIFS.m1)||{};
+var HANCHES={tete:'Sa tête et ses épaules peuvent faire une feinte. Ses hanches, elles, vont là où il va : regarde-les.',ballon:'Le ballon bouge dans ses mains et peut partir en passe. Ses hanches vont là où il va : regarde-les.',pieds:'Ses pieds changent vite de direction. Ses hanches vont là où il va : regarde-les, c’est là que va ton épaule.',hanches:'Ses hanches vont là où il va, même quand sa tête fait une feinte. Ses hanches, c’est sa taille : c’est là que tu regardes, et c’est là que va ton épaule.'};
 
 /* Prénom de l'enfant connecté (?prenom= ou message « init » de l'appli), sinon « Champion ». Jamais écrit en dur. */
-var PRENOM='Champion';
-try{ var qp=new URLSearchParams(location.search).get('prenom'); if(qp&&qp.trim()) PRENOM=qp.trim().slice(0,24); }catch(e){}
+function nomOk(t){ t=String(t||'').replace(/\s+/g,' ').trim(); return t&&t.length<=30?t:''; }
+var PRENOM = nomOk(QS.prenom)||'Champion';
 function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-/* ---------- Corrections du 25/11 appliquées aux données ---------- */
-var BASE_AIL=null, BASE_CTR=null, BASE_M9=null;
-function clone(o){ if(Array.isArray(o)) return o.map(clone); if(o&&typeof o==='object'){ var c={}; for(var k in o) c[k]=clone(o[k]); return c; } return o; }
-function applyCfg(){
-  /* 4. « Perce » → « Droit » (centre), réversible */
-  if(!BASE_CTR) BASE_CTR=clone(POSTS.ctr);
-  POSTS.ctr=clone(BASE_CTR);
-  if(CFG.perce==='droit'){ var C=POSTS.ctr; C.att[0]='Fixer, puis Droit';
-    (function walk(o){ for(var k in o){ var v=o[k];
-      if(typeof v==='string') o[k]=v.replace(/tu Perces/g,'tu continues Droit').replace(/Il glisse \? Perce\./g,'Il glisse ? Droit.').replace(/\bPerce\b/g,'Droit').replace(/PERCE/g,'DROIT');
-      else if(v&&typeof v==='object') walk(v); } })({a:C.att,b:C.reps,c:C.sc}); }
-  /* 3. Qui annonce : si ce n'est pas le 9, ses textes ne lui font plus appeler la ligne */
-  if(!BASE_M9) BASE_M9={obj:OBJ.m9,lesson:POSTS.m9.sc[0].lesson,def:POSTS.m9.def.slice()};
-  if(CFG.quiJeu==='o10'){ OBJ.m9='À chaque ruck pour eux, je me place derrière, dans l’axe : si ça passe au ras, c’est pour moi.';
-    POSTS.m9.sc[0]=mg(POSTS.m9.sc[0],{lesson:'Tu restes derrière le ruck, dans l’axe : si ça passe au ras, c’est pour toi. C’est ton 10 qui appelle la ligne.'}); }
-  else { OBJ.m9=BASE_M9.obj; POSTS.m9.sc[0]=mg(POSTS.m9.sc[0],{lesson:BASE_M9.lesson}); }
-  /* 1. L'ailier quand le jeu part de l'autre côté */
-  var A=POSTS.ail;
-  if(!BASE_AIL) BASE_AIL={def:A.def.slice(),reps1:A.reps[1].slice(),note:A.note,sc1:A.sc[1]};
-  if(CFG.ailier==='ouvert'){
-    A.def=['Ton couloir, côté ouvert','Au bout de la ligne, tu montes vite avec elle. Le jeu part de l’autre côté ? Tu restes au bout de la ligne, côté ouvert : ton arrière garde le côté fermé.'];
-    A.reps[1]=['d','Le jeu part de l’autre côté.','Tu restes au bout de la ligne, côté ouvert. Ton arrière garde le côté fermé.'];
-    A.note='Toi : au bout de la ligne, toujours côté ouvert. Ton arrière garde le côté fermé.';
-    var b=BASE_AIL.sc1, ch=b.choices;
-    A.sc[1]=mg(b,{ choices:[mg(ch[0],{v:'no',fb:['Ton côté devient le côté fermé : c’est ton arrière qui le garde.','Toi, tu restes au bout de la ligne, côté ouvert : tu traverses.']}), mg(ch[1],{v:'ok',s:'Pour rester au bout de la ligne',fb:'Le jeu part de l’autre côté : tu traverses pour rester au bout de la ligne, côté ouvert. Ton arrière garde le côté fermé.'}), mg(ch[2],{fb:['Près du ruck, il y a déjà les gardiens et ton 9.','Traverse pour rester au bout de la ligne, côté ouvert.']})],
-      anim:mg(b.anim,{tr:mg(b.anim.tr,{toi:[[.6,88,52.5],[2.8,70,57]],arr:[[.8,58,70],[2.4,80,63]]}),fl:[[1.2,2.8,70,66,'TU TRAVERSES']]}),
-      lesson:'Le ballon part de l’autre côté ? Tu traverses pour rester au bout de la ligne, côté ouvert. Ton arrière garde le côté fermé.' });
-  } else { A.def=BASE_AIL.def.slice(); A.reps[1]=BASE_AIL.reps1.slice(); A.note=BASE_AIL.note; A.sc[1]=BASE_AIL.sc1; }
-}
-/* « Ligne ! » / « Jeu ! » : qui le dit, dans la vue du dessus comme dans la caméra joueur */
-function caller(sc){
-  var q=CFG.quiJeu; if(q==='toi') return 'toi';
-  if(TOI_ID[S.post]===q) return 'toi';
-  return sc.ents.some(function(e){ return e.id===q; })?q:null;
-}
-function isCall(t,w){ t=String(t).replace(/\u00a0/g,' '); return w?t===w:(t==='Ligne !'||t==='Jeu !'); }
+/* =====================================================================
+   « LIGNE ! » ET « JEU ! » (décisions du 29/11) : « Jeu ! » est dit par le défenseur le plus près du ballon, celui qui voit
+   quand on peut monter ; « Ligne ! » par plusieurs défenseurs. Calculé depuis les données de la scène, au moment de l'appel,
+   pour la vue du dessus comme pour la caméra joueur. Si c'est TOI, la bulle est la sienne.
+   Dans une situation « Le choix », seul « Jeu ! » change de joueur (un « Ligne ! » y est une parole choisie).
+   ===================================================================== */
+function isCall(t,w){ t=String(t).replace(/ /g,' '); return w?t===w:(t==='Ligne !'||t==='Jeu !'); }
+function inRuck(sc,x,y){ var r=sc.ruck; if(!r) return false; var dx=(x-r[0])/r[2], dy=(y-r[1])/r[3]; return dx*dx+dy*dy<=1.08; }
+function posAt(sc,id,t){ var an=sc.anim; if(an&&an.tr[id]) return trk(an.tr[id],Math.max(0,t)); for(var i=0;i<sc.ents.length;i++) if(sc.ents[i].id===id) return [sc.ents[i].x,sc.ents[i].y]; return sc.ideal||[50,60]; }
+function ballPos(sc,t){ var bk=sc.anim.ball, a=bk[0]; bk.forEach(function(k){ if(k[0]<=t+1e-6) a=k; }); return a[1].p?a[1].p:posAt(sc,a[1].on,t); }
+function defenders(sc){ var L=[]; sc.ents.forEach(function(e){ if(e.k!=='u'||e.gr||inRuck(sc,e.x,e.y)) return; L.push(e.id); }); if(L.indexOf('toi')<0) L.push('toi'); return L; }
+function closest(sc,t){ var b=ballPos(sc,t), best=null, bd=1e9; defenders(sc).forEach(function(id){ var p=posAt(sc,id,t), d=Math.hypot(p[0]-b[0],p[1]-b[1]); if(d<bd-1e-9){ bd=d; best=id; } }); return best; }
+/* « Ligne ! » : le plus près du ballon, le joueur de la ligne le plus loin de lui, et celui du milieu */
+function ligneVoix(sc,t){ var c=closest(sc,t), pc=posAt(sc,c,t), L=defenders(sc).map(function(id){ return {id:id,p:posAt(sc,id,t)}; }).filter(function(o){ return Math.abs(o.p[1]-pc[1])<6; });
+  var far=null; L.forEach(function(o){ if(!far||Math.abs(o.p[0]-pc[0])>Math.abs(far.p[0]-pc[0])) far=o; });
+  var out=[c]; if(far&&far.id!==c&&Math.abs(far.p[0]-pc[0])>12){ out.push(far.id); var mx=(pc[0]+far.p[0])/2, mid=null; L.forEach(function(o){ if(out.indexOf(o.id)>=0) return; if(!mid||Math.abs(o.p[0]-mx)<Math.abs(mid.p[0]-mx)) mid=o; }); if(mid&&Math.abs(mid.p[0]-pc[0])>8&&Math.abs(mid.p[0]-far.p[0])>8) out.push(mid.id); }
+  return out; }
 function prep(sc){
   if(!sc.anim||!sc.anim.sp) return sc;
-  var who=caller(sc);
-  /* l'appel est porté par celui que le réglage désigne ; s'il n'est pas dans la scène (le 10 seul avec la ligne), on garde le joueur des données */
-  var sp=[]; sc.anim.sp.forEach(function(b){ if(!isCall(b[3])||!who){ sp.push(b); return; } var c=b.slice(); c[2]=who; sp.push(c); });
-  return mg(sc,{anim:mg(sc.anim,{sp:sp})});
+  var sp=[], calls={jeu:null,ligne:[]};
+  sc.anim.sp.forEach(function(b){
+    if(isCall(b[3],'Jeu !')){ var w=closest(sc,b[0]); calls.jeu=w; var c=b.slice(); c[2]=w; sp.push(c); return; }
+    if(isCall(b[3],'Ligne !')&&sc.kind==='place'){ var v=ligneVoix(sc,b[0]); calls.ligne=v; v.forEach(function(id){ var c=b.slice(); c[2]=id; sp.push(c); }); return; }
+    sp.push(b); });
+  if(!calls.jeu&&sc.kind==='place'&&sc.side==='def') calls.jeu=closest(sc,.8);
+  if(!calls.ligne.length&&sc.kind==='place'&&sc.side==='def') calls.ligne=ligneVoix(sc,.05);
+  return mg(sc,{anim:mg(sc.anim,{sp:sp}),calls:calls});
 }
+/* qui dit « Jeu ! » dans la scène de la caméra joueur (la situation 1) */
+function caller(sc){ return sc.calls?sc.calls.jeu:null; }
 
 /* =====================================================================
    ÉTAT, ÉCRANS
    ===================================================================== */
 var PRE=.55, SLOW=.6, GAP=.9;
 var STEPS=[['s1','Place-toi'],['cj','Caméra joueur'],['s2','Le choix'],['geste','Le geste'],['obj','Objectif']];
-var S={scr:'pick',post:'l3',i:0,phase:'brief',pos:null,res:{},round:0,ord:{},fb:'',flow:'m1',m2:null,cjFake:false};
+/* les étapes de la page et leur nom pour l'appli (et le serveur) */
+var ETAPE={s1:'place',cj:'cj',s2:'choix',geste:'geste',obj:'objectif'};
+var S={scr:ENFANT?'wait':'pick',post:'l3',i:0,phase:'brief',pos:null,res:{},round:0,ord:{},fb:'',flow:'m1',sent:{},prem:{}};
 var SC=null, raf=0, tmo=0, loopStop=null;
 function f2(n){ return Math.round(n*100)/100; }
 function pts(a){ return a.map(function(p){ return f2(p[0])+','+f2(p[1]); }).join(' '); }
@@ -1197,8 +1195,21 @@ function stop(){ if(raf) cancelAnimationFrame(raf); raf=0; clearTimeout(tmo); tm
 function loop(fn){ var id=0,last=0,on=true; var st=function(now){ if(!on) return; var dt=last?Math.min(.05,(now-last)/1000):0; last=now; fn(dt); if(on) id=requestAnimationFrame(st); }; id=requestAnimationFrame(st); loopStop=function(){ on=false; cancelAnimationFrame(id); }; }
 var app=document.getElementById('app');
 function build(){ SC=POSTS[S.post].sc.map(prep); }
-function setPost(id){ S.post=id; S.round=0; S.ord={}; S.res={}; build(); app.style.setProperty('--poste',POSTS[id].col); }
+function setPost(id){ S.post=id; S.round=0; S.ord={}; S.res={}; S.sent={}; S.prem={}; build(); app.style.setProperty('--poste',POSTS[id].col); }
 function shuf(n){ var a=[],i,j,t; for(i=0;i<n;i++) a.push(i); for(i=n-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+/* =====================================================================
+   ENREGISTREMENT (enfant seulement) : chaque étape part vers l'appli au premier passage, jamais quand on rejoue.
+   valeur : place 'ok'|'near'|'no' ; cj {depart:'pile'|'tard'|'late', regard:'tete'|'ballon'|'hanches'|'pieds'},
+   pour l'arrière {choix:[situation 1, situation 2]} ; choix {rep:'a'|'b'|'c', res:'ok'|'near'|'no'} ; geste et objectif true.
+   L'appli garde l'étape si le réseau manque et la renvoie plus tard : la page continue.
+   ===================================================================== */
+function gagne(k){ return !S.round&&!S.prem[k]; }
+function noter(k,valeur,ok){
+  if(!ENFANT||S.round||S.sent[k]) return;
+  S.sent[k]=true;
+  versAppli({mp:'etape',mission:CFG.mission,poste:S.post,etape:ETAPE[k],valeur:valeur,ok:!!ok});
+}
 
 var IC={
   back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -1211,10 +1222,30 @@ var IC={
 };
 function star(on){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="'+(on?'#FFC23D':'#131B30')+'" stroke="'+(on?'#FFE9A8':'#34405F')+'" stroke-width="1.2" stroke-linejoin="round"/></svg>'; }
 function top(sub,kk){
-  return '<header class="top"><button class="bv" type="button" data-act="back" aria-label="Retour">'+IC.back+'</button>'+
-    '<div class="tt"><span class="k">'+(kk||'Mission 1 · '+POSTS[S.post].name)+'</span><b>'+sub+'</b></div>'+
-    '<button class="bv hp" type="button" data-act="menu" aria-label="Menu de la maquette"><span>?</span></button></header>';
+  var menuB=ENFANT?'<span class="bv sp" aria-hidden="true"></span>':'<button class="bv hp" type="button" data-act="menu" aria-label="Aller à un écran"><span>?</span></button>';
+  return '<div class="hdw"><header class="top"><button class="bv" type="button" data-act="back" aria-label="Retour">'+IC.back+'</button>'+
+    '<div class="tt"><span class="k">'+(kk||'Mission 1 · '+POSTS[S.post].name)+'</span><b>'+sub+'</b></div>'+menuB+'</header>'+
+    (EDUC&&ici()?avisBar():'')+'</div>';
 }
+
+/* =====================================================================
+   « MON AVIS » DES ÉDUCS (comme l'épisode 1, v92) : épisode 'm1' ; situation 1 = Place-toi, 2 = Caméra joueur,
+   3 = Le choix, 4 = Le geste, 0 = la fin (avec « Mon objectif »). L'avis part par l'appli, avec la session de l'éduc.
+   ===================================================================== */
+var MES={};
+function ici(){ var s=S.scr, n=s==='sit'?(S.i===0?1:3):s==='cj'?2:s==='geste'?4:(s==='obj'||s==='end')?0:null; return n==null?null:{poste:S.post,situation:n,variante:false}; }
+function cle(o){ return o.poste+'|'+o.situation+'|'+(o.variante?1:0); }
+var SIT_NOM=['la fin et l’objectif','Place-toi','Caméra joueur','Le choix','Le geste'];
+function avisTxt(){ var o=ici(), a=o&&MES[cle(o)]; return a==='juste'?['juste','✓ Avis donné&nbsp;: c’est juste']:a==='revoir'?['revoir','Avis donné&nbsp;: à revoir']:['','Pas encore d’avis']; }
+function avisBar(){ var t=avisTxt(); return '<div class="eb"><span class="k">'+MQL+'</span><span class="ebs '+t[0]+'" id="ebs">'+t[1]+'</span><button class="ebb" type="button" data-act="avis">Mon avis</button></div>'; }
+function ebUp(){ var e=document.getElementById('ebs'); if(!e) return; var t=avisTxt(); e.className='ebs '+t[0]; e.innerHTML=t[1]; }
+function demanderAvis(){
+  var o=ici(); if(!o) return; var P=POSTS[S.post];
+  o.mp='avis'; o.episode='m1'; o.titre=P.name+' · '+SIT_NOM[o.situation]; o.sous='Mission 1 · Défendre';
+  if(!versAppli(o)) toast('Ouvrez cette page depuis l’appli pour donner votre avis.');
+}
+function fermer(){ if(!(DANS_APPLI&&(ENFANT||EDUC)&&versAppli({mp:'fermer'}))) toast(MQL+' : retour à l’appli.'); }
+
 var EMB={
   colonne:'<path d="M20 12H44M20 52H44M26 12V52M38 12V52"/>', cible:'<circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="8"/>',
   griffe:'<path d="M17 10Q27 30 15 54"/><path d="M32 8Q42 30 30 56"/><path d="M47 10Q57 30 45 54"/>', eclair:'<path d="M38 8L18 36H31L26 56L46 28H33Z"/>',
@@ -1224,39 +1255,42 @@ var EMB={
 function tint(hex,a){ var n=parseInt(hex.slice(1),16), c=[n>>16,(n>>8)&255,n&255].map(function(v){ return Math.round(v+(255-v)*a); }); return 'rgb('+c.join(',')+')'; }
 function emb(P){ return '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="'+P.col+'" stroke-width="6.5">'+EMB[P.emb]+'</g><g stroke="'+tint(P.col,.72)+'" stroke-width="2.2">'+EMB[P.emb]+'</g></svg>'; }
 function progM1(cur){ return ''; }
-function progM1_v3(cur){
-  var h='<div class="prog m5" role="img" aria-label="Étape '+(STEPS.findIndex(function(s){ return s[0]===cur; })+1)+' sur 5">';
-  STEPS.forEach(function(s){ var r=S.res[s[0]], c=s[0]===cur?'cur':(r==null?'':(r==='ok'||r===true?'ok':'done')); h+='<i class="'+c+'"></i>'; });
-  return h+'</div>';
-}
-/* Dates : le prochain rendez-vous après l'ouverture de la mission */
+/* Dates : le prochain rendez-vous (donné par l'appli), la mission suivante */
 var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 function dFr(iso,court){ var d=new Date(iso+'T12:00:00'); return (court?'':JOURS[d.getDay()]+' ')+d.getDate()+(d.getDate()===1?'er':'')+' '+MOIS[d.getMonth()]; }
-function rdv(){ var now=new Date(), t=now.toISOString().slice(0,10), from=t>CFG.ouverture?t:CFG.ouverture;
-  return CFG.seances.filter(function(s){ return s[0]>from&&s[0]<=CFG.suivante; }); }
+function avantSuivante(){ return aujParis()<CFG.suivante; }
+function rdv(){ var t=aujParis(), L=[]; if(CFG.rdv&&CFG.rdv>=t&&CFG.rdv<CFG.suivante) L.push([CFG.rdv,SEANCES[CFG.rdv]||'Entraînement']); if(CFG.suivante>=t&&L.length) L.push([CFG.suivante,SEANCES[CFG.suivante]||'Séance du samedi']); return L; }
 
-/* ---------- Choix du poste (maquette) ---------- */
+/* ---------- Choix du poste (éducs, ou page seule) ---------- */
 function vPick(){
-  var h=top('Missions de poste · mission 1','Maquette cible');
-  h+='<main class="scr pick"><p class="k rose">Maquette cible · mission 1</p><h1 class="h1">Quel poste&nbsp;?</h1><p class="job">Dans l’appli, chaque enfant arrive directement sur son poste. Ici, tu peux les essayer tous. Le menu « ? » ouvre les autres écrans et les réglages du 25/11.</p><div class="pg">';
+  var h=top('Missions de poste · mission 1',MQL);
+  h+='<main class="scr pick"><p class="k rose">'+MQL+' · mission 1</p><h1 class="h1">Quel poste&nbsp;?</h1><p class="job">'+(EDUC?'Chaque enfant arrive directement sur son poste. Ici, essayez-les tous et donnez votre avis.':'Dans l’appli, chaque enfant arrive directement sur son poste. Ici, tu peux les essayer tous.')+'</p><div class="pg">';
   ORDER.forEach(function(id){ var p=POSTS[id]; h+='<button class="pt" type="button" data-act="post" data-p="'+id+'" style="--c:'+p.col+'"><span class="pa">'+p.lab+'</span><span class="pn"><b>'+p.name+'</b><span>'+p.nick+'</span></span></button>'; });
   return h+'</div></main>';
 }
+/* ---------- Enfant : en attendant l'appli, ou sans poste ---------- */
+function vWait(){ return '<div class="hdw"><header class="top"><button class="bv" type="button" data-act="quit" aria-label="Retour">'+IC.back+'</button><div class="tt"><span class="k">Mission 1</span><b>Défendre</b></div><span class="bv sp" aria-hidden="true"></span></header></div><main class="scr intro"><p class="k rose">Mission 1 · Défendre</p><p class="job" role="status">Un instant…</p></main>'; }
+function vNoPost(){ return '<div class="hdw"><header class="top"><button class="bv" type="button" data-act="quit" aria-label="Retour">'+IC.back+'</button><div class="tt"><span class="k">Mission 1</span><b>Défendre</b></div><span class="bv sp" aria-hidden="true"></span></header></div>'+
+  '<main class="scr intro"><p class="k rose">Mission 1 · Défendre</p><h1 class="h1">Demande ton poste à ton éduc</h1><p class="job">La mission se joue à ton poste. Dès que ton éduc te l’a donné, elle s’ouvre.</p></main>'+
+  '<div class="cta"><button class="pri" type="button" data-act="quit">Retour à l’appli</button></div>'; }
 /* ---------- Accroche ---------- */
 function vIntro(){
   var P=POSTS[S.post];
   return top('Défendre')+
   '<main class="scr intro">'+
     '<p class="k rose">'+escH(PRENOM)+', aujourd’hui tu joues</p>'+
-    '<div class="hero"><div class="emb">'+emb(P)+'</div><div><h1 class="h1">'+P.nick+'</h1><span class="pp">'+P.name+'</span></div></div>'+
+    '<div class="hero"><div class="emb">'+emb(P)+'</div><div class="hn"><h1 class="h1" id="nick">'+P.nick+'</h1><span class="pp">'+P.name+'</span></div></div>'+
     '<div class="mi def"><p class="k">Ton rôle quand ils ont le ballon</p><b>'+P.def[0]+'</b><p>'+P.def[1]+'</p></div>'+
-    '<div class="stats"><div class="stat"><b>4’</b><span class="k">Durée</span></div><div class="stat"><b>5</b><span class="k">Étapes</span></div><div class="stat g"><b>+75</b><span class="k">XP à gagner</span></div></div>'+
+    '<div class="stats"><div class="stat"><b>5’</b><span class="k">Durée</span></div><div class="stat"><b>5</b><span class="k">Étapes</span></div><div class="stat g"><b>+75</b><span class="k">XP à gagner</span></div></div>'+
     '<h2 class="h2">Ta mission de la semaine</h2>'+
     '<ol class="wk5">'+STEPS.map(function(s,i){ return '<li'+(i===1?' class="s3"':'')+'><i>'+(i+1)+'</i><span>'+s[1]+'</span></li>'; }).join('')+'</ol>'+
     '<p class="note">À la fin : un objectif pour ton prochain match.</p>'+
   '</main>'+
-  '<div class="cta"><button class="pri" type="button" data-act="start">'+IC.play+'C’est parti&nbsp;!</button></div>';
+  '<div class="cta"><button class="pri" type="button" data-act="start">'+IC.play+(ENFANT&&S.prem.s1&&premiere()?'Je reprends':'C’est parti&nbsp;!')+'</button></div>';
 }
+/* constat 18 : le surnom tient sur la largeur de l'écran (« LE PERFORATEUR » à 360 px) */
+function fitNick(){ var h=document.getElementById('nick'); if(!h) return; h.style.fontSize=''; var fs=parseFloat(getComputedStyle(h).fontSize)||46, n=0;
+  while(n++<16&&(h.scrollWidth>h.clientWidth+1||h.getBoundingClientRect().right>document.documentElement.clientWidth-12)){ fs-=2; h.style.fontSize=fs+'px'; } }
 
 /* ---- app2.js ---- */
 /* =====================================================================
@@ -1266,20 +1300,19 @@ function vIntro(){
    ===================================================================== */
 var VL={place:{ok:'Bonne place&nbsp;!',near:'Pas la meilleure place',no:'Mauvaise place'},choice:{ok:'Bonne réponse&nbsp;!',near:'Pas la meilleure réponse',no:'Mauvaise réponse'}};
 function vIc(r){ return r==='ok'?'✓':'✗'; }
-function sitKey(){ return S.flow==='m2'?'rap':(S.i===0?'s1':'s2'); }
+function sitKey(){ return S.i===0?'s1':'s2'; }
 function nextBtn(){
   if(S.done) return '<button class="pri" type="button" data-act="next" id="nxb">Suivant</button>';
   return '<button class="pri wt" type="button" id="nxb" disabled><span>Regarde bien</span><i style="animation-duration:'+(S.wait||3)+'s"></i></button>';
 }
 function footUp(){ var b=document.getElementById('nxb'); if(b) b.outerHTML=nextBtn(); }
 function headSit(sc){
-  if(S.flow==='m2') return top('Rappel','Mission 2 · '+POSTS[S.post].name)+'<main class="play'+(S.phase==='brief'?' brf':'')+'"><div class="pl-head">'+progM2('rap')+'<p class="k tag def">Rappel · '+sc.tag.replace('Défense · ','')+'</p></div>';
   return top(S.i===0?'Place-toi':'Le choix')+'<main class="play'+(S.phase==='brief'?' brf':'')+'"><div class="pl-head">'+progM1(sitKey())+'<p class="k tag '+sc.side+'">'+sc.tag+'</p></div>';
 }
 function vSit(){
   var sc=SC[S.i], ph=S.phase, h=headSit(sc), foot='';
   if(ph==='brief'){
-    var ctx=S.flow==='m2'?'Tu te souviens de la semaine dernière&nbsp;? '+sc.ctx:sc.ctx;
+    var ctx=sc.ctx;
     h+='<button class="brief" type="button" data-act="ready"><span class="bt" id="brief"><span class="ctx">'+ctx+'</span><span class="q">'+sc.q+'</span></span></button>';
     return h+'</main><div class="cta pl"><button class="pri" type="button" data-act="ready">'+(sc.kind==='place'?'Voir le terrain':'Voir la situation')+'</button></div>';
   }
@@ -1290,7 +1323,7 @@ function vSit(){
     var r=S.cur, fb=S.fb, body, good=sc.kind==='choice'?sc.choices.filter(function(c){ return c.v==='ok'; })[0]:null;
     if(Array.isArray(fb)) body='<p><b class="fbk">'+(r==='near'?'Pas le meilleur':'Pourquoi pas')+'&nbsp;:</b> '+fb[0]+'</p><p><b class="fbk">Mieux&nbsp;:</b> '+(good?'«&nbsp;'+good.t+'&nbsp;». ':'')+fb[1]+'</p>';
     else body='<p>'+fb+'</p>'+(good&&r!=='ok'?'<p><b class="fbk">Mieux&nbsp;:</b> «&nbsp;'+good.t+'&nbsp;».</p>':'');
-    var xp=S.xpNow&&!S.round&&S.flow==='m1';
+    var xp=S.xpNow&&gagne(sitKey());
     h+='<div class="pl-q vd '+r+'" role="status"><div class="vrd '+r+'"><i>'+vIc(r)+'</i><span>'+VL[sc.kind][r]+'</span>'+(xp?'<span class="xp">★ +15 XP</span>':'')+'</div>'+body+'</div>';
   }
   h+='<div class="stage'+(sc.kind==='choice'?' zm':'')+(ph==='reveal'?' '+S.cur:'')+'" id="stage"></div>';
@@ -1359,9 +1392,10 @@ function bindPlace(sc){
     else if(ev.key==='Enter'&&S.pos){ ev.preventDefault(); answer(sc.judge(S.pos[0],S.pos[1])); }
   });
 }
-function answer(r){
+function answer(r,rep){
   S.cur=r[0]; S.fb=r[1]; S.phase='reveal'; S.topEnd=false; S.done=false; S.wait=0;
-  S.xpNow=false; if(S.flow==='m1'){ if(S.res[sitKey()]==null){ S.res[sitKey()]=r[0]; S.xpNow=r[0]==='ok'; } } else S.m2.rap=r[0];
+  var k=sitKey(); S.xpNow=false;
+  if(S.res[k]==null){ S.res[k]=r[0]; S.xpNow=r[0]==='ok'; noter(k,k==='s1'?r[0]:{rep:rep,res:r[0]},r[0]==='ok'); }
   render(); scrollTop();
 }
 /* Vignettes des choix : schémas, ou petit bonhomme du moteur 3D (gratter / attendre / s'en aller) */
@@ -1392,10 +1426,9 @@ function cjSetup(){
   var tk=(base.TK.toi||[])[0]||null, tOn=onTime(an.ball,'toi');
   var tToi0=an.tr.toi?an.tr.toi[0][0]:.8, start=an.tr.toi?[an.tr.toi[0][1],an.tr.toi[0][2]]:sc.ideal;
   var tKey=tk?Math.min(tk.g-.3,Math.max(freezeAt(base,tk),(onTime(an.ball,tk.target)||0)+.2)):(tOn!=null?tOn-.4:an.dur);
-  var fake=S.round>0||S.cjFake;
+  /* l'attente avant que le ballon sorte : au hasard, sans feinte (la feinte du 9 est une faute : retirée, décision du 29/11) */
   CJ={sc:sc,an:an,base:base,tk:tk,carrier:tk?tk.target:null,tOut:firstOn(an.ball),tToi0:tToi0,tKey:tKey,start:start,lab:lab,
-      ph:'intro',t:0,d:0,W:fake?2.6+Math.random()*.6:1.9+Math.random()*1.3,fake:false,dTap:null,status:null,ans:null,zoom:0,fly:0,hs:'',dEnd:an.dur,tF:null};
-  CJ.fake=fake||CJ.W>2.4;
+      ph:'intro',t:0,d:0,W:1.9+Math.random()*1.3,dTap:null,status:null,ans:null,zoom:0,fly:0,hs:'',dEnd:an.dur,tF:null};
   CJ.scene=SC3.build(sc,stillToi(an),{toiStart:start,lab:lab});
   CJ.topCam=topCam(base);
 }
@@ -1434,9 +1467,9 @@ function topCam(sc3){
 function povCam(toi,look,k){
   /* derrière l'épaule, assez haut et assez loin pour voir la ligne des copains de chaque côté */
   var s=toi.x>.9?1:toi.x<-.9?-1:0, wide=Math.abs(toi.x)>9;
-  var p=[toi.x-s*1.5,5.2,toi.z-6.8], l0=[toi.x*(wide?.6:.4),0,toi.z+5.6], fw=[toi.x,0,toi.z+8];
+  var p=[toi.x-s*1.5,5.6,toi.z-6.4], l0=[toi.x*(wide?.6:.4),0,toi.z+4.4] /* v8 : un peu plus près et plus bas (constat 23) */, fw=[toi.x,0,toi.z+8];
   var l1=[E3.lerp(fw[0],look[0],.5),0,E3.lerp(fw[2],look[2],.4)];
-  return {p:p,t:[E3.lerp(l0[0],l1[0],k),0,E3.lerp(l0[2],l1[2],k)],fov:wide?80:74};
+  return {p:p,t:[E3.lerp(l0[0],l1[0],k),0,E3.lerp(l0[2],l1[2],k)],fov:wide?76:68};
 }
 function eyesCam(toi,c){ var dx=c.x-toi.x, dz=c.z-toi.z, L=Math.hypot(dx,dz)||1, u=[dx/L,dz/L], D=Math.min(2.9,Math.max(2.2,L)); return {p:[c.x-u[0]*D,1.3,c.z-u[1]*D],t:[c.x,.72,c.z],fov:62}; }
 function cjD(){ /* temps des données affiché */
@@ -1450,10 +1483,9 @@ function cjD(){ /* temps des données affiché */
 function cjFigs(d){
   var sc3=CJ.scene, F=[], W={};
   sc3.ids.forEach(function(id){ var e=sc3.E[id], st=sc3.state(id,d);
-    if(id==='x9'&&d<CJ.tOut){ /* leur 9, penché sur le ballon, dans l'attente (et la feinte) */
+    if(id==='x9'&&d<CJ.tOut){ /* leur 9, penché sur le ballon, dans l'attente */
       var b=E3.M(CJ.an.ball[0][1].p[0],CJ.an.ball[0][1].p[1]), u=E3.sm(d/Math.max(.01,CJ.tOut));
-      var fk=!RM&&CJ.ph==='wait'&&CJ.fake&&CJ.t>CJ.W-1.25&&CJ.t<CJ.W-.5?Math.sin(Math.PI*(CJ.t-CJ.W+1.25)/.75):0;
-      st={x:E3.lerp(b[0]+.05,st.x,u*.3),z:E3.lerp(b[1]+.72,st.z,u*.3),h:180,pose:E3.mixPose('pick','fake',fk)}; }
+      st={x:E3.lerp(b[0]+.05,st.x,u*.3),z:E3.lerp(b[1]+.72,st.z,u*.3),h:180,pose:E3.P.pick}; }
     var me=id==='toi';
     F.push({id:id,col:me?COL.me:(e.k==='t'?COL.them:COL.us),me:me,ring:me,st:st});
   });
@@ -1497,18 +1529,21 @@ function cjRender(){
       var a=V.clip(c,[[a0[0]+ux*.8,0,a0[2]+uz*.8],[a0[0]+ux*len,0,a0[2]+uz*len]],false), hd=V.clip(c,[[a0[0]+ux*len-uz*.45,0,a0[2]+uz*len+ux*.45],[a0[0]+ux*(len+.9),0,a0[2]+uz*(len+.9)],[a0[0]+ux*len+uz*.45,0,a0[2]+uz*len-ux*.45]],true);
       if(a.length===2) under+='<path d="'+V.pl(a)+'" stroke="#FFC23D" stroke-opacity="'+V.f1(k)+'" stroke-width="4" stroke-dasharray="7 6" fill="none"/>';
       if(hd.length>2) under+='<polygon points="'+V.pts(hd)+'" fill="#FFC23D" fill-opacity="'+V.f1(k)+'"/>';
-      var m2=V.pj(c,[a0[0]+ux*(len+.9),0,a0[2]+uz*(len+.9)]); if(m2&&CJ.ph!=='intro') over+='<g opacity="'+V.f1(k)+'">'+V.flag(m2[0],m2[1]+18,'TU PARS ICI','#FFC23D',12)+'</g>'; } }
+      var m2=V.pj(c,[a0[0]+ux*(len+2.2),0,a0[2]+uz*(len+2.2)]); if(m2&&CJ.ph!=='intro') over+='<g opacity="'+V.f1(k)+'">'+V.flag(m2[0],m2[1],'TU PARS ICI','#FFC23D',12)+'</g>'; } } /* au sol, devant lui (constat 23) */
   /* le ballon dans le ruck : un cercle qui pulse tant qu'il n'est pas sorti */
   if((CJ.ph==='wait'||CJ.ph==='offside')&&d<CJ.tOut){ var bp=V.M(CJ.an.ball[0][1].p[0],CJ.an.ball[0][1].p[1]), q2=V.pj(c,[bp[0],.12,bp[1]]); if(q2) over+='<circle cx="'+V.f1(q2[0])+'" cy="'+V.f1(q2[1])+'" r="'+V.f1(RM?13:12+2*Math.sin(CJ.t*6))+'" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>'; }
   /* bulles (ce qu'on se dit) et étiquettes d'action, à partir des mêmes données que la vue du dessus */
   var an=CJ.scene===CJ.base?CJ.an:CJ.anW||CJ.an, sp=(an.sp||[]).slice();
-  var who=caller(CJ.sc); if(CJ.ph==='wait'&&who&&CJ.t>.3&&CJ.t<Math.min(CJ.W,1.9)) sp.push([0,1,who,'Ligne !']);
+  /* « Ligne ! » pendant l'attente : les mêmes défenseurs que dans la vue du dessus */
+  if(CJ.ph==='wait'&&CJ.t>.3&&CJ.t<Math.min(CJ.W,1.9)) ((CJ.sc.calls&&CJ.sc.calls.ligne)||[]).forEach(function(id){ sp.push([0,1,id,'Ligne !']); });
   sp.forEach(function(b){ var on=CJ.ph==='wait'&&b[0]===0&&b[1]===1?true:(d>=b[0]&&d<=b[1]&&CJ.ph!=='intro'); if(!on) return; if(b[2]==='toi'&&hide) return;
     var f=F.filter(function(x){ return x.id===b[2]; })[0]; if(!f) return; var r=V.fig(c,f); if(r&&r.hd[0]>-10&&r.hd[0]<V.VW+10&&r.hd[1]>0&&r.hd[1]<V.vh()) over+=V.bubble(r.hd[0],r.hd[1]-r.r-4,b[3]); });
   if(CJ.ph!=='intro'&&CJ.ph!=='fly'&&!hide) (an.fl||[]).forEach(function(fl){ if(d<fl[0]||d>fl[1]) return; var m=V.M(fl[2],fl[3]), q=V.pj(c,[m[0],1.9,m[1]]); if(q) over+=V.flag(q[0],q[1]-8,fl[4],null,13); });
-  if(!hide&&(CJ.ph==='intro'||CJ.ph==='fly'||CJ.ph==='wait')){ var rt=V.fig(c,ft); if(rt) over+=V.flag(rt.hd[0],rt.hd[1]-rt.r-16,'TOI','#FFC23D',12); }
+  if(!hide&&(CJ.ph==='intro'||CJ.ph==='fly'||CJ.ph==='wait')){ var rt=CJ.ph==='intro'?V.fig(c,ft):null, rf=V.pj(c,[ft.st.x,0,ft.st.z-1.1]); if(rt) over+=V.flag(rt.hd[0],rt.hd[1]-rt.r-16,'TOI','#FFC23D',12); else if(rf) over+=V.flag(rf[0],rf[1]+10,'TOI','#FFC23D',12); } /* sous ses pieds : la bulle reste lisible */
+  var bl=CJ.scene.ball(d,J);
+  if(bl&&!RM&&CJ.ph!=='intro'&&CJ.ph!=='fly'&&d>=CJ.tOut&&d<CJ.tOut+.7){ var bq=V.pj(c,bl), u7=(d-CJ.tOut)/.7; if(bq) over+='<circle cx="'+V.f1(bq[0])+'" cy="'+V.f1(bq[1])+'" r="'+V.f1(10+26*u7)+'" fill="none" stroke="#fff" stroke-width="3" stroke-opacity="'+V.f1(1-u7)+'"/>'; }
   var offK=CJ.ph==='intro'||CJ.ph==='wait'||CJ.ph==='offside'?1:CJ.ph==='fly'?.6+.4*V.sm(CJ.fly/2):0;
-  V.draw(svg,c,F,{balls:[CJ.scene.ball(d,J)],under:under,over:over+(CJ.hs||''),off:offK>0?V.M(0,CJ.sc.off||D_OFF)[1]:null,offK:offK});
+  V.draw(svg,c,F,{balls:[bl],ballK:1.6,under:under,over:over+(CJ.hs||''),off:offK>0?V.M(0,CJ.sc.off||D_OFF)[1]:null,offK:offK});
 }
 function cjHotspots(ans){
   fitVB(document.getElementById('cjsv'));
@@ -1529,7 +1564,7 @@ function cjHotspots(ans){
   CJ.hs=s;
 }
 /* Ce que fait TOI au « Jeu ! » : les joueurs de la ligne montent ; le 9 et l'arrière restent dans l'axe, derrière */
-var CJTXT={m9:['Touche&nbsp;: «&nbsp;Jeu&nbsp;!&nbsp;», ta ligne monte','Ta ligne monte · toi, dans l’axe','Ta ligne monte, et toi tu restes derrière le ruck, dans l’axe.'],
+var CJTXT={m9:['Touche&nbsp;: ta ligne monte, tu restes dans l’axe','Ta ligne monte · toi, dans l’axe','Ta ligne monte, et toi tu restes derrière le ruck, dans l’axe.'],
   arr:['Touche&nbsp;: ta ligne monte, tu suis','Ta ligne monte · toi, derrière','Ta ligne monte, et toi tu restes derrière, dans l’axe du ruck.']};
 function cjTxt(i,def){ var t=CJTXT[S.post]; return t?t[i]:def; }
 function cjIsCaller(){ return caller(CJ.sc)==='toi'; }
@@ -1541,7 +1576,7 @@ function goBtn(st){
 }
 function Qh(ctx,q){ if(!ctx) return q?'<h1 class="q solo">'+q+'</h1>':''; return '<h1 class="ctx">'+ctx+'</h1>'+(q?'<p class="q">'+q+'</p>':''); }
 function vCJ(){
-  return top('Caméra joueur')+'<main class="play"><div class="pl-head">'+progM1('cj')+'<p class="k tag def">Défense · la même scène, vue de ta place</p></div>'+
+  return top('Caméra joueur')+'<main class="play"><div class="pl-head">'+progM1('cj')+'<p class="k tag def">'+(S.post==='arr'?'Défense · tu regardes, tu décides':'Défense · la même scène, vue de ta place')+'</p></div>'+
     '<div class="pl-q" id="plq"></div>'+
     '<div class="stage s3" id="stage"><svg id="cjsv" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Le terrain en 3D : ta ligne, le ruck, les adversaires"></svg><span class="tagv" id="tagv" hidden></span><div id="cjov"></div><div class="tmr" id="artm" hidden><i></i></div></div>'+
     '<div class="stack" id="cjfb"></div></main><div class="cta pl"><div class="stack" id="ctl"></div></div>';
@@ -1552,25 +1587,25 @@ function cjUI(){
   fb.innerHTML='';
   var cal=cjIsCaller();
   var ov=document.getElementById('cjov'); if(ov) ov.innerHTML='';
-  if(p==='intro'){ q.innerHTML=Qh('Quand le ballon sort du ruck, touche JEU&nbsp;!',(cal?'C’est toi qui fais partir la ligne. ':'')+'La même scène, vue de ta place&nbsp;: tu es le joueur en or.');
-    fb.innerHTML='<ol class="how"><li><i>1</i><span>Regarde le ballon dans le ruck.</span></li><li><i>2</i><span>Il sort&nbsp;? Touche le gros bouton <span class="kj">Jeu&nbsp;!</span></span></li><li><i>3</i><span>'+(cal?(S.post==='m9'?'Tu cries «&nbsp;Jeu&nbsp;!&nbsp;»&nbsp;: toute ta ligne monte, et toi tu restes dans l’axe.':'Tu cries «&nbsp;Jeu&nbsp;!&nbsp;»&nbsp;: toute ta ligne monte avec toi.'):cjTxt(2,'Ton joueur part, et toute ta ligne monte avec lui.'))+'</span></li></ol>';
+  if(p==='intro'){ q.innerHTML=Qh('Touche JEU&nbsp;! quand le ballon sort du ruck.',(cal?'C’est toi qui fais partir la ligne. ':'')+'La même scène, vue de ta place&nbsp;: tu es le joueur en or.');
+    fb.innerHTML='<ol class="how"><li><i>1</i><span>Regarde le ballon dans le ruck.</span></li><li><i>2</i><span>Il sort&nbsp;? Touche le gros bouton <span class="kj">Jeu&nbsp;!</span></span></li><li><i>3</i><span>'+(cal?'Tu es le plus près du ballon&nbsp;: tu cries «&nbsp;Jeu&nbsp;!&nbsp;», et toute ta ligne monte avec toi.':cjTxt(2,'Ton joueur part, et toute ta ligne monte avec lui.'))+'</span></li></ol>';
     ctl.innerHTML='<button class="pri" type="button" data-act="cjgo">J’ai compris, on y va</button>'; }
   else if(p==='fly'){ q.innerHTML=Qh('Tu es le joueur en or.','Ton doigt sur le bouton, prêt…'); ctl.innerHTML=goBtn('off'); }
-  else if(p==='wait'){ q.innerHTML=Qh('Le ballon sort du ruck&nbsp;? Touche JEU&nbsp;!','Ton joueur attend le signal pour partir.'); ctl.innerHTML=goBtn('on'); }
+  else if(p==='wait'){ q.innerHTML=Qh('Touche JEU&nbsp;! quand le ballon sort du ruck.','Ton joueur attend le signal pour partir.'); ctl.innerHTML=goBtn('on'); }
   else if(p==='run'){ ctl.innerHTML=goBtn(CJ.status==='late'?'late':'done');
     q.innerHTML=CJ.status==='late'?Qh('Le ballon était sorti&nbsp;: il fallait toucher JEU&nbsp;!','Ta ligne est partie sans toi.'):CJ.status==='tard'?Qh('Un peu tard&nbsp;: tes copains sont partis juste avant toi.','Ta ligne monte.'):Qh('Pile&nbsp;! Le ballon est sorti.',CJTXT[S.post]?'Ta ligne monte.':'Ta ligne monte avec toi.'); }
-  else if(p==='freeze'){ q.innerHTML=Qh('Stop&nbsp;! Il arrive sur toi avec le ballon.','Pour bien le plaquer, tu regardes quoi&nbsp;?');
+  else if(p==='freeze'){ q.innerHTML=Qh('Stop&nbsp;! Il arrive sur toi avec le ballon.');
     if(ov) ov.innerHTML='<div class="ovq"><small>Arrêt sur image</small>Pour le plaquer, tu regardes quoi sur lui&nbsp;?</div>';
     ctl.innerHTML='<p class="fb near"><b>Touche une étiquette sur l’image</b>Tête, ballon, hanches ou pieds.</p>'; }
   else if(p==='verdict'){ var okv=CJ.ans==='hanches';
-    q.innerHTML=Qh(okv?'Oui&nbsp;: ses hanches&nbsp;!':'Non&nbsp;: regarde ses hanches.','Ses hanches vont là où il va. C’est là que va ton épaule.');
+    q.innerHTML=Qh(okv?'Oui&nbsp;: ses hanches&nbsp;!':'Non&nbsp;: regarde ses hanches.');
     if(ov) ov.innerHTML='<div class="ovq '+(okv?'ok':'no')+'"><small>'+(okv?'✓ Bonne réponse':'✗ Mauvaise réponse')+'</small>'+HANCHES[CJ.ans]+'</div>';
     ctl.innerHTML='<button class="pri" type="button" data-act="cjcont">Voir le plaquage</button>'; }
-  else if(p==='offside'){ q.innerHTML=Qh('','Hors-jeu&nbsp;!'); ctl.innerHTML='<p class="fb no"><b>Trop tôt</b>'+(CJ.fake&&CJ.t>CJ.W-1.3&&CJ.t<CJ.W?'Leur 9 a fait semblant&nbsp;: le ballon était encore dans le ruck.':'Le ballon était encore dans le ruck.')+' On part quand le ballon sort, pas avant.</p><button class="pri" type="button" data-act="cjretry">Réessayer</button>'; }
+  else if(p==='offside'){ q.innerHTML=Qh('','Hors-jeu&nbsp;!'); ctl.innerHTML='<p class="fb no"><b>Trop tôt</b>Le ballon était encore dans le ruck. On part quand le ballon sort, pas avant.</p><button class="pri" type="button" data-act="cjretry">Réessayer</button>'; }
   else if(p==='after'){ q.innerHTML=Qh('Tu regardes ses hanches, et tu plaques.','La suite de l’action…'); ctl.innerHTML='<button class="pri" type="button" disabled>Regarde la suite…</button>'; }
   else if(p==='end'){
     var st=CJ.status, t1=st==='pile'?['ok','✓ « Jeu ! » pile au bon moment','Le ballon sort, la ligne monte ensemble&nbsp;: ils n’ont pas le temps d’avancer.']:st==='tard'?['near','« Jeu ! » un peu tard','Tu es parti juste après tes copains&nbsp;: il a gagné un mètre.']:['near','« Jeu ! » trop tard','Ta ligne est partie sans toi&nbsp;: il a gagné deux mètres.'];
-    var r=cjResult(), xp=CJ.xpNow&&!S.round;
+    var r=cjResult(), xp=CJ.xpNow&&gagne('cj');
     q.innerHTML=Qh('',r==='ok'?'Bien joué&nbsp;!':'C’est noté&nbsp;!')+(xp?'<p class="xp">★ +15 XP</p>':'');
     var o2='<p class="'+t1[0]+'"><i>'+(t1[0]==='ok'?'✓':'✗')+'</i><span><b>'+t1[1].replace('✓ ','')+'.</b> '+t1[2]+'</span></p>';
     if(CJ.carrier){ var ok2=CJ.ans==='hanches'; o2+='<p class="'+(ok2?'ok':'no')+'"><i>'+(ok2?'✓':'✗')+'</i><span><b>'+(ok2?'Tu regardes ses hanches.':'Il fallait regarder ses hanches.')+'</b></span></p>'; }
@@ -1596,7 +1631,7 @@ function cjTick(dt){
     cjRender(); return; }
   if(CJ.ph==='run'||CJ.ph==='after'){ CJ.d+=dt;
     if(CJ.ph==='run'&&CJ.tF!=null&&CJ.d>=CJ.tF){ CJ.d=CJ.tF; CJ.ph='freeze'; CJ.zoom=0; cjUI(); }
-    else if(CJ.d>CJ.dEnd+.6){ CJ.d=CJ.dEnd+.6; CJ.ph='end'; if(S.res.cj==null){ S.res.cj=cjResult(); CJ.xpNow=S.res.cj==='ok'; } cjUI(); }
+    else if(CJ.d>CJ.dEnd+.6){ CJ.d=CJ.dEnd+.6; CJ.ph='end'; if(S.res.cj==null){ S.res.cj=cjResult(); CJ.xpNow=S.res.cj==='ok'; noter('cj',{depart:CJ.status,regard:CJ.ans||''},S.res.cj==='ok'); } cjUI(); }
     cjRender(); return; }
   if(CJ.ph==='freeze'){ if(CJ.zoom<.6){ CJ.zoom+=dt; if(CJ.zoom>=.6||RM){ CJ.zoom=.6; cjHotspots(); } cjRender(); } }
   if(CJ.ph==='offside'){ CJ.t+=0; }
@@ -1636,25 +1671,25 @@ var ARS=[
    ],
    none:{ tr:[[0,40,74],[5,40,74]], ball:[[3.95,{p:[71,76]}],[4.3,{p:[71,76]}],[4.4,{on:'xc'}],[5,{on:'xc'}]], fl:[[3.7,5,68,62,'PERSONNE DESSOUS']], xc:[[1.5,68,21],[3.7,67,56],[4.35,70.5,75],[5,73,84]], end:5,
      fb:'Trop tard&nbsp;: il faut décider vite. Ballon tapé, tu vas dessous.' },
-   lesson:'Ballon tapé&nbsp;: tu ne restes pas derrière, tu vas tout de suite là où il va tomber, et tu dis «&nbsp;J’ai&nbsp;!&nbsp;».' },
+   lesson:'Ballon tapé&nbsp;: tu ne restes pas sur place, tu cours tout de suite là où il va tomber, et tu dis «&nbsp;J’ai&nbsp;!&nbsp;».' },
  { key:'ouvre', title:'Ça ouvre', ctx:'Ça ouvre&nbsp;: le ballon part au large, vers leur ailier.', ask:'Tu as 5 secondes&nbsp;: tu vas où&nbsp;?', tF:1.6,
    base:{ tr:mg(AR_LINE,{ o10:[[.8,69,51],[1.9,71,43.5],[3.2,73,46]], ctr:[[.8,80,51.3],[1.9,82,43.5],[3.2,85,46]], ail:[[.8,91,52.5],[1.9,92,46],[3.2,93,48]],
           x10:[[.7,56,23.5],[1.2,56.5,30]], xc:[[.7,68,21],[1.7,69,33],[3,70,38]], xa:[[.7,80,19],[2.2,82,36],[2.9,84,48],[3.5,77.5,62],[4.6,71,86]] }),
           ball:[[0,{p:[40.5,30.4]}],[.4,{on:'x9'}],[.6,{on:'x9'}],[1.0,{on:'x10'}],[1.15,{on:'x10'}],[1.55,{on:'xc'}],[1.7,{on:'xc'}],[2.15,{on:'xa'}],[5,{on:'xa'}]],
           sp:[], fl:[] },
    opts:[
-    { k:'inter', v:'ok', t:'Je glisse avec le ballon, côté intérieur', at:[68,68],
+    { k:'inter', v:'ok', t:'Avec le ballon, côté intérieur', ex:' (du côté du ruck, pas de la touche)', at:[68,68],
       tr:[[0,40,74],[1.6,40,74],[2.9,64,69.5],[3.55,75.2,63.6]], ev:[[3.6,'xa','gr']], xa:[[.7,80,19],[2.2,82,36],[2.9,84,48],[3.6,77.2,62.4]], sp:[[3.0,3.8,'toi','J’ai !']], fl:[[3.8,5,74,54,'PLAQUÉ&nbsp;!']], end:5,
-      fb:'Tu glisses avec le ballon, derrière ta ligne, côté intérieur&nbsp;: quand il rentre, tu es là. La touche fait le reste.' },
-    { k:'exter', v:'no', t:'Je glisse côté extérieur, vers la touche', at:[88,72],
+      fb:'Tu glisses avec le ballon, derrière ta ligne, côté intérieur (du côté du ruck, pas de la touche)&nbsp;: quand il rentre, tu es là. S’il part vers l’extérieur, la touche l’arrête.' },
+    { k:'exter', v:'no', t:'Vers la touche, côté extérieur', at:[88,72],
       tr:[[0,40,74],[1.6,40,74],[3.2,84,72.5],[4,88,71]], fl:[[3.4,5,64,70,'IL RENTRE À L’INTÉRIEUR']], end:5,
       fb:'Côté extérieur, tu lui laisses l’intérieur&nbsp;: il rentre, et il n’y a plus personne derrière.' },
-    { k:'axe', v:'no', t:'Je reste dans l’axe du ruck', at:[41,73],
+    { k:'axe', v:'no', t:'Je reste dans l’axe', at:[41,73],
       tr:[[0,40,74],[1.6,40,74],[3.4,46,73]], fl:[[3.4,5,64,70,'TU ES TROP LOIN']], end:5,
       fb:'Dans l’axe du ruck, tu es trop loin du ballon&nbsp;: quand il perce au large, tu ne peux plus le rattraper.' }
    ],
    none:{ tr:[[0,40,74],[5,40,74]], fl:[[3.4,5,64,70,'TU ES TROP LOIN']], end:5, fb:'Trop tard&nbsp;: il faut décider vite. Ça ouvre, tu glisses avec le ballon, côté intérieur.' },
-   lesson:'Ça ouvre&nbsp;: tu glisses avec le ballon, derrière ta ligne, toujours côté intérieur. S’il perce ou s’il rentre, tu es là.' }
+   lesson:'Au ruck, tu es dans l’axe. Dès que le ballon part au large, tu glisses avec lui, derrière ta ligne, toujours côté intérieur.' }
 ];
 function arAn(si,o){ var A=ARS[si], b=A.base, an={dur:o?o.end:A.tF+.4,tr:mg(b.tr),ball:b.ball.slice(),ev:[],sp:(b.sp||[]).filter(function(x){ return x[3]; }),fl:(b.fl||[]).slice()};
   if(!o){ an.tr.toi=[[0,40,74],[10,40,74]]; return an; }
@@ -1663,7 +1698,7 @@ function arAn(si,o){ var A=ARS[si], b=A.base, an={dur:o?o.end:A.tF+.4,tr:mg(b.tr
   return an; }
 var AR_SC={ ents:ex(D_E,['arr']), ruck:D_RUCK, off:D_OFF };
 function arBuild(o){ AR.o=o; AR.an=arAn(AR.si,o); AR.scene=SC3.build(AR_SC,AR.an,{lab:'15'}); }
-function arStart(){ stop(); AR={si:0,ph:'intro',d:0,fly:0,left:AR_SEC,pick:null,res:[null,null],ord:[shuf(2),shuf(3)]}; arBuild(null); AR.top=topCam(AR.scene); arUI(); arRender(); loop(arTick); }
+function arStart(){ stop(); AR={si:0,ph:'intro',d:0,fly:0,left:AR_SEC,pick:null,res:[null,null],ch:[null,null],ord:[shuf(2),shuf(3)]}; arBuild(null); AR.top=topCam(AR.scene); arUI(); arRender(); loop(arTick); }
 function arSit(si){ AR.si=si; AR.ph='play'; AR.d=0; AR.cam=null; AR.left=AR_SEC; AR.pick=null; arBuild(null); arUI(); }
 /* ballon : en l'air pendant le coup de pied (parabole), sinon comme dans la scène */
 function arBall(d,J){ var K=ARS[AR.si].kick;
@@ -1676,7 +1711,7 @@ function arFigs(d){ var sc3=AR.scene, F=[];
   return F; }
 /* caméra : derrière l'arrière et au-dessus, cadrée sur ce qui compte (lui, le ballon, les endroits où il peut aller) */
 function arFrame(P,up){ var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; P.forEach(function(q){ if(!q) return; x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); z0=Math.min(z0,q[1]); z1=Math.max(z1,q[1]); });
-  var w=Math.max(9,x1-x0,(z1-z0)*1.15), cx=(x0+x1)/2; return {p:[cx,3.2+.5*w,z0-2.5-.42*w],t:[cx,up||0,(z0+z1)/2+1.2],fov:68}; }
+  var w=Math.max(9,x1-x0+5,(z1-z0)*1.15), cx=(x0+x1)/2; /* constat 8 : de la marge sur les côtés */ return {p:[cx,3.2+.5*w,z0-2.5-.42*w],t:[cx,up||0,(z0+z1)/2+1.2],fov:68}; }
 function arCam(d,F){ var toi=F.filter(function(f){ return f.id==='toi'; })[0].st, b=arBall(d,jointsOf(F))||[0,.4,0], A=ARS[AR.si], K=A.kick;
   if(AR.ph==='intro') return AR.top;
   var P=[[toi.x,toi.z],[b[0],b[2]],[0,1]], up=Math.min(3.5,b[1]*.45);
@@ -1709,6 +1744,9 @@ function arRender(){
   if(K&&d>=K.t0&&d<=K.t1&&b3){ var sq=V.ring(c,b3[0],b3[2],.35); if(sq.length>2) under+='<polygon points="'+V.pts(sq)+'" fill="#000" opacity=".35"/>';
     var bq=V.pj(c,b3); if(bq) over+='<circle cx="'+V.f1(bq[0])+'" cy="'+V.f1(bq[1])+'" r="13" fill="none" stroke="#fff" stroke-width="2.5"/>'+V.flag(bq[0]+44,bq[1]-4,'BALLON',null,12);
     if(AR.ph==='decide'){ var tr=[]; for(var u=0;u<=1.0001;u+=.05){ var dd=K.t0+u*(K.t1-K.t0); if(dd<d) continue; var pp=V.pj(c,arBall(dd,J)); if(pp) tr.push(pp); } if(tr.length>1) over+='<path d="'+V.pl(tr)+'" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5" opacity=".75"/>'; } }
+  if(AR.ph==='decide'&&!K&&b3){ var fa=F.filter(function(x){ return x.id==='xa'; })[0], sa=fa&&AR.scene.state('xa',d+.55);
+    if(sa){ var pa=V.pj(c,[b3[0],1,b3[2]]), pb=V.pj(c,[sa.x,1,sa.z]); if(pa&&pb){ var ddx=pb[0]-pa[0], ddy=pb[1]-pa[1], dl=Math.hypot(ddx,ddy)||1, ex=ddx/dl, ey=ddy/dl, tx=pb[0]-ex*16, ty=pb[1]-ey*16;
+      over+='<path d="M'+V.f1(pa[0]+ex*14)+' '+V.f1(pa[1]+ey*14)+'L'+V.f1(tx)+' '+V.f1(ty)+'" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5" opacity=".85"/><polygon points="'+V.f1(tx+ex*12)+','+V.f1(ty+ey*12)+' '+V.f1(tx-ey*7)+','+V.f1(ty+ex*7)+' '+V.f1(tx+ey*7)+','+V.f1(ty-ex*7)+'" fill="#fff" opacity=".85"/>'; } } }
   var an=AR.an; (an.sp||[]).forEach(function(s){ if(d<s[0]||d>s[1]||AR.ph==='intro') return; var f=F.filter(function(x){ return x.id===s[2]; })[0]; if(!f) return; var r=V.fig(c,f); if(r) over+=V.bubble(r.hd[0],r.hd[1]-r.r-4,s[3]); });
   if(AR.ph!=='intro'&&AR.ph!=='fly') (an.fl||[]).forEach(function(fl){ if(d<fl[0]||d>fl[1]) return; var m=V.M(fl[2],fl[3]), q=V.pj(c,[m[0],1.9,m[1]]); if(q) over+=V.flag(q[0],q[1]-8,fl[4].replace(/&nbsp;/g,' '),null,13); });
   var rt=V.fig(c,ft); if(rt&&AR.ph!=='out'&&AR.ph!=='verdict') over+=V.flag(rt.hd[0],rt.hd[1]-rt.r-16,'TOI','#FFC23D',12);
@@ -1718,29 +1756,32 @@ function arRender(){
 function arTick(dt){ if(!AR) return;
   if(AR.ph==='fly'){ AR.fly+=dt; if(AR.fly>=1.6||RM){ AR.ph='play'; arUI(); } arRender(); return; }
   if(AR.ph==='play'){ var tF=ARS[AR.si].tF; AR.d+=RM?tF:dt*.85; if(AR.d>=tF){ AR.d=tF; AR.ph='decide'; AR.left=AR_SEC; arUI(); } arRender(); return; }
-  if(AR.ph==='decide'){ var l0=Math.ceil(AR.left); AR.left-=dt; if(AR.left<=0){ arPick(null); return; } if(Math.ceil(AR.left)!==l0){ var n=document.getElementById('arsec'); if(n) n.textContent=Math.ceil(AR.left); } arRender(); return; }
-  if(AR.ph==='out'){ AR.d+=RM?10:dt; if(AR.d>=AR.an.dur){ AR.d=AR.an.dur; AR.ph='verdict'; AR.res[AR.si]=AR.o&&AR.o.v==='ok'?'ok':'no'; arUI(); } arRender(); return; }
+  if(AR.ph==='decide'){ var l0=Math.ceil(AR.left); AR.left-=dt; if(AR.left<=0){ arPick(null); return; } if(Math.ceil(AR.left)!==l0){ var n=document.querySelectorAll('.arsec'); for(var j=0;j<n.length;j++) n[j].textContent=Math.ceil(AR.left); } arRender(); return; }
+  if(AR.ph==='out'){ AR.d+=RM?10:dt; if(AR.d>=AR.an.dur){ AR.d=AR.an.dur; AR.ph='verdict'; if(AR.res[AR.si]==null){ AR.res[AR.si]=AR.o&&AR.o.v==='ok'?'ok':'no'; AR.ch[AR.si]=AR.pick||''; } arUI(); } arRender(); return; }
 }
 function arPick(k){ AR.cam=null; var A=ARS[AR.si], o=k==null?A.none:A.opts.filter(function(x){ return x.k===k; })[0]; AR.pick=k; arBuild(o); AR.d=A.tF; AR.ph='out'; arUI(); arRender(); }
+/* constat 7 : les choix se voient, grisés, pendant l'action ; ils s'allument à l'arrêt */
+function arChx(on){ var A=ARS[AR.si]; return '<div class="chx'+(on?'':' off')+'">'+AR.ord[AR.si].map(function(oi,n){ var o=A.opts[oi]; return '<button type="button" data-act="arpick" data-k="'+o.k+'"'+(on?'':' disabled')+'><i>'+(n+1)+'</i><span>'+o.t+'</span></button>'; }).join('')+'</div>'; }
 function arUI(){
   var p=AR.ph, A=ARS[AR.si], q=document.getElementById('plq'), ctl=document.getElementById('ctl'), fb=document.getElementById('cjfb'), tg=document.getElementById('tagv'), ov=document.getElementById('cjov'); if(!q) return;
   fb.innerHTML=''; ov.innerHTML=''; tg.textContent=p==='intro'?'Vu du dessus':p==='fly'?'Du dessus → derrière ton épaule':'Situation '+(AR.si+1)+' sur 2 · '+A.title; tg.hidden=false;
   if(p==='intro'){ q.innerHTML=Qh('Toi, tu ne pars pas au «&nbsp;Jeu&nbsp;!&nbsp;»&nbsp;: tu regardes, et tu décides vite.','Deux situations de suite. Tu es le joueur en or, derrière ta ligne.');
-    fb.innerHTML='<ol class="how"><li><i>1</i><span>Regarde ce que fait leur 10&nbsp;: il tape, ou il ouvre&nbsp;?</span></li><li><i>2</i><span>L’image s’arrête&nbsp;: tu as <b>5 secondes</b> pour choisir où tu vas.</span></li><li><i>3</i><span>Tu vois tout de suite si c’était le bon choix.</span></li></ol>';
+    fb.innerHTML='<ol class="how"><li><i>1</i><span>Regarde ce que fait leur 10&nbsp;: il tape au pied, ou il passe au large&nbsp;?</span></li><li><i>2</i><span>L’image s’arrête&nbsp;: tu as <b>5 secondes</b> pour choisir où tu vas.</span></li><li><i>3</i><span>Tu vois tout de suite si c’était le bon choix.</span></li></ol>';
     ctl.innerHTML='<button class="pri" type="button" data-act="argo">J’ai compris, on y va</button>'; }
-  else if(p==='fly'||p==='play'){ q.innerHTML=Qh(AR.si===0?'Ruck pour eux. Regarde leur 10.':'Situation 2&nbsp;: nouveau ruck pour eux. Regarde le ballon.','Ta ligne monte. Toi, tu restes derrière, et tu regardes.'); ctl.innerHTML='<button class="pri" type="button" disabled>Regarde bien…</button>'; }
-  else if(p==='decide'){ q.innerHTML=Qh(A.ctx,A.ask);
-    ov.innerHTML='<div class="ovq"><small>Stop&nbsp;! Tu as <span id="arsec">'+Math.ceil(AR.left)+'</span> secondes</small>Tu vas où&nbsp;? Touche '+(A.opts.length===2?'1 ou 2':'1, 2 ou 3')+' en dessous.</div>';
-    ctl.innerHTML='<div class="chx">'+AR.ord[AR.si].map(function(oi,n){ var o=A.opts[oi]; return '<button type="button" data-act="arpick" data-k="'+o.k+'"><i>'+(n+1)+'</i><span>'+o.t+'</span></button>'; }).join('')+'</div>'; }
+  else if(p==='fly'||p==='play'){ q.innerHTML=Qh(AR.si===0?'Ruck pour eux. Regarde leur 10.':'Situation 2&nbsp;: nouveau ruck pour eux. Regarde le ballon.','Ta ligne monte. Toi, tu restes derrière, et tu regardes.'); ctl.innerHTML=arChx(false); }
+  else if(p==='decide'){ var n12=A.opts.length===2?'1 ou 2':'1, 2 ou 3'; q.innerHTML=Qh(A.ctx);
+    /* constat 8 : sur un petit écran, le cadre tient sur une ligne */
+    ov.innerHTML='<div class="ovq ar"><small class="lg">Stop&nbsp;! Tu as <span class="arsec">'+Math.ceil(AR.left)+'</span> secondes</small><span class="lg">Tu vas où&nbsp;? Touche '+n12+' en dessous.</span><small class="cr">Stop&nbsp;! <span class="arsec">'+Math.ceil(AR.left)+'</span>&nbsp;s&nbsp;: touche '+n12+'</small></div>';
+    ctl.innerHTML=arChx(true); }
   else if(p==='out'){ q.innerHTML=Qh(AR.pick?'Tu y vas…':'Trop tard&nbsp;!','La suite de l’action.'); ctl.innerHTML='<button class="pri" type="button" disabled>Regarde la suite…</button>'; }
   else if(p==='verdict'){ var o=AR.o, ok=o.v==='ok', lab=AR.pick?A.opts.filter(function(x){ return x.k===AR.pick; })[0].t:'Pas de choix';
     q.innerHTML=Qh(ok?'Bonne réponse&nbsp;!':'Mauvaise réponse.','Ton choix&nbsp;: '+lab+'.');
     var good=A.opts.filter(function(x){ return x.v==='ok'; })[0];
-    ov.innerHTML='<div class="ovv"><p class="'+(ok?'ok':'no')+'"><i>'+(ok?'✓':'✗')+'</i><span><b>'+(ok?'Bonne réponse.':'Mauvaise réponse.')+'</b> '+o.fb+'</span></p>'+(ok?'':'<p class="ok"><i>✓</i><span><b>Il fallait&nbsp;:</b> '+good.t.toLowerCase()+'.</span></p>')+'</div>';
+    ov.innerHTML='<div class="ovv"><p class="'+(ok?'ok':'no')+'"><i>'+(ok?'✓':'✗')+'</i><span><b>'+(ok?'Bonne réponse.':'Mauvaise réponse.')+'</b> '+o.fb+'</span></p>'+(ok?'':'<p class="ok"><i>✓</i><span><b>Il fallait&nbsp;:</b> '+good.t.toLowerCase()+(good.ex||'')+'.</span></p>')+'</div>';
     fb.innerHTML='<div class="les"><p class="k">À retenir</p><p>'+A.lesson+'</p></div>';
     if(AR.si===0) ctl.innerHTML='<div class="row"><button class="sec" type="button" data-act="arredo">'+IC.redo+'Rejouer</button><button class="pri" type="button" data-act="arnext">Situation 2</button></div>';
-    else { var both=AR.res[0]==='ok'&&AR.res[1]==='ok'; if(S.res.cj==null){ S.res.cj=both?'ok':'near'; AR.xpNow=both; }
-      if(AR.xpNow&&!S.round) q.insertAdjacentHTML('beforeend','<p class="xp">★ +15 XP</p>');
+    else { var both=AR.res[0]==='ok'&&AR.res[1]==='ok'; if(S.res.cj==null){ S.res.cj=both?'ok':'near'; AR.xpNow=both; noter('cj',{choix:[AR.ch[0],AR.ch[1]]},both); }
+      if(AR.xpNow&&gagne('cj')) q.insertAdjacentHTML('beforeend','<p class="xp">★ +15 XP</p>');
       ctl.innerHTML='<div class="row"><button class="sec" type="button" data-act="arredo">'+IC.redo+'Rejouer</button><button class="pri" type="button" data-act="next">Suivant</button></div>'; } }
 }
 
@@ -1752,9 +1793,9 @@ var G=null;
 /* v4 : plaquage de face (le porteur arrive sur toi), vu de trois quarts avant, au ralenti.
    Les 3 images : l'oreille sur son dos (la tête passe sur le côté, à hauteur de sa taille), épaule sur la taille, cercle de fer.
    Le plaquage en poursuite viendra dans une autre mission. */
-var G_CAM={p:[3.7,1.55,-1.9],t:[-.1,.62,.6],fov:44}, G_CAM3={p:[3.1,1.3,-1.45],t:[0,.5,.6],fov:38}, G_SH={p:[.2,1.25,3.9],t:[.25,.72,0],fov:48};
-var G_SEG=[[0,1.75,'Tu avances bas, à petits pas, et tu vises&nbsp;: ton oreille sur son dos. Ta tête passe sur le côté, à hauteur de sa taille.',['hd']],[1.75,2.2,'Ton épaule vise sa taille et arrive dessus. Tu pousses avec tes jambes.',['sh']],[2.2,3.0,'Cercle de fer&nbsp;: tes deux bras serrent ses jambes, fort. Il ne peut plus avancer.',['aL','aR']]];
-var G_BAD=[1.0,1.95], G_REP=4.4, G_WORDS=[[0,'Bas'],[1.0,'Oreille sur le dos'],[1.5,'Épaule'],[2.0,'Cercle de fer'],[2.7,'« J’ai ! »'],[3.4,'']];
+var G_CAM={p:[3.7,1.55,-1.9],t:[.25,.62,.6],fov:44}, G_CAM3={p:[3.1,1.3,-1.45],t:[.3,.5,.6],fov:38}, G_SH={p:[.2,1.25,3.9],t:[.25,.72,0],fov:48};
+var G_SEG=[[0,1.75,'Tu avances bas, à petits pas, les yeux sur ses hanches. Tu vises&nbsp;: ton oreille sur son dos. Ta tête passe sur le côté, à hauteur de sa taille.',['hd']],[1.75,2.2,'Ton épaule vise sa taille et arrive dessus, jamais plus haut. Tu pousses avec tes jambes.',['sh']],[2.2,3.0,'Cercle de fer&nbsp;: tes deux bras serrent ses jambes, au-dessus des genoux, fort. Au sol, tu le lâches et tu te relèves tout de suite.',['aL','aR']]];
+var G_BAD=[1.0,1.95], G_REP=4.4, G_WORDS=[[0,'« J’ai ! »'],[.6,'Bas'],[1.2,'Oreille sur le dos'],[1.7,'Épaule'],[2.2,'Cercle de fer'],[3.2,'']];
 function gScene(bad){
   var K=E3.KF, C0=[0,.45], h=bad?0:-6;
   var head=bad?[C0[0],1,C0[1]-.2]:[C0[0]+.27,.75,C0[1]+.05];
@@ -1763,6 +1804,17 @@ function gScene(bad){
   var C=E3.track([K(0,C0[0],3.3,180,'carry',{run:true,ball:true}),K(1.85,C0[0],C0[1],180,'hit'),K(2.2,C0[0],C0[1]+.02,180,'hit'),K(2.5,C0[0],C0[1]+.06,180,'hit'),K(2.9,C0[0],C0[1]+.16,182,'hit'),K(3.5,C0[0],C0[1]+.85,186,'lieB')]);
   return {T:T,C:C};
 }
+/* médaillon « vu du dessus » (constat 3) : ses deux jambes, et où passe ta tête. Bon geste : sur le côté ; mauvais : au milieu, barrée */
+/* étiquettes du geste à droite, à côté des bonshommes et pas dessus (constat 3), reliées au bon endroit par un trait */
+function gLab(px,py,fy,t,col,fs,lc){ var V=E3, w=t.length*fs*.62+8, x0=V.VW-w-4;
+  return '<path d="M'+V.f1(px)+' '+V.f1(py)+'L'+V.f1(x0)+' '+V.f1(fy)+'" stroke="'+(lc||col||'#fff')+'" stroke-width="1.5"/>'+V.flag(V.VW,fy,t,col,fs); }
+function gMed(bad,k){ var V=E3, cx=64, cy=74, hx=bad?cx:cx+27, hy=bad?cy+21:cy+16, c=bad?'#FF4F6D':'#FFC23D';
+  var s='<g opacity="'+V.f1(k)+'"><circle cx="'+cx+'" cy="'+cy+'" r="54" fill="#070A12" fill-opacity=".92" stroke="'+c+'" stroke-opacity=".7" stroke-width="2"/>'+
+    '<path d="M'+cx+' '+(cy-44)+'v16m-4 -5l4 5l4 -5" stroke="#FF4F6D" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+    '<circle cx="'+(cx-9)+'" cy="'+(cy+2)+'" r="9" fill="#2A0B14" stroke="#FF4F6D" stroke-width="3"/><circle cx="'+(cx+9)+'" cy="'+(cy+2)+'" r="9" fill="#2A0B14" stroke="#FF4F6D" stroke-width="3"/>'+
+    '<circle cx="'+hx+'" cy="'+hy+'" r="8" fill="'+c+'"/>';
+  if(bad) s+='<path d="M'+(hx-13)+' '+(hy-13)+'L'+(hx+13)+' '+(hy+13)+'M'+(hx+13)+' '+(hy-13)+'L'+(hx-13)+' '+(hy+13)+'" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+  return s+'<text x="'+cx+'" y="'+(cy+68)+'" text-anchor="middle" font-family="Chakra Petch,Verdana,sans-serif" font-weight="700" font-size="10" fill="#C7CEDF">'+(bad?'TA TÊTE AU MILIEU : NON':'TA TÊTE SUR LE CÔTÉ')+'</text></g>'; }
 function gThighs(Ct){ var q=[Ct.lL[1],Ct.lR[1],Ct.lL[1],Ct.lR[0]]; return [(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,.44,(q[0][2]+q[1][2]+q[2][2]+q[3][2])/4]; }
 /* Cercle de fer : les deux bras font le tour des cuisses du porteur et se rejoignent derrière */
 function gWrap(Ct,k){ var c=gThighs(Ct),r=.17,L3=function(a,b){ return [E3.lerp(a[0],b[0],k),E3.lerp(a[1],b[1],k),E3.lerp(a[2],b[2],k)]; };
@@ -1775,20 +1827,20 @@ function gRender(){
   var F=[{id:'C',col:COL.them,st:Cst},{id:'T',col:COL.me,me:true,st:sc.T(t),hl:bad||arm3?null:hl,hcol:bad?'#FF4F6D':null,mod:mod,o:arm3?.45:1}];
   var under='',over='',Tt=V.skel(F[1].st); if(mod) mod(Tt);
   if(!bad&&G.seg===0&&t>1.2){ var hp=V.pj(cam,Tt.hd[0]); if(hp){ var kk=V.sm((t-1.2)/.3);
-      over+='<g opacity="'+V.f1(kk)+'"><circle cx="'+V.f1(hp[0])+'" cy="'+V.f1(hp[1])+'" r="17" fill="none" stroke="#FFC23D" stroke-width="3"/><path d="M'+V.f1(hp[0]+12)+' '+V.f1(hp[1]-12)+'L'+V.f1(hp[0]+44)+' '+V.f1(hp[1]-46)+'" stroke="#FFC23D" stroke-width="2"/></g>'+(kk>.5?V.flag(hp[0]+60,hp[1]-60,'OREILLE SUR SON DOS','#FFC23D',14)+V.flag(hp[0]+60,hp[1]-34,'TÊTE SUR LE CÔTÉ, À SA TAILLE',null,11):''); } }
+      over+='<g opacity="'+V.f1(kk)+'"><circle cx="'+V.f1(hp[0])+'" cy="'+V.f1(hp[1])+'" r="17" fill="none" stroke="#FFC23D" stroke-width="3"/></g>'+(kk>.5?gLab(hp[0]+14,hp[1]-10,72,'OREILLE SUR SON DOS','#FFC23D',14)+V.flag(V.VW,98,'TÊTE SUR LE CÔTÉ, À SA TAILLE',null,11):''); } }
   if(!bad&&G.seg===1&&t>1.75){ var y=Ct.pv[0][1]+.02, q=V.ring(cam,Ct.pv[0][0],Ct.pv[0][2],.22,y);
     if(q.length>2) over+='<polygon points="'+V.pts(q)+'" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>';
     var e=V.pj(cam,[Ct.pv[0][0]-.22,y,Ct.pv[0][2]]); if(e) over+='<path d="M'+V.f1(e[0])+' '+V.f1(e[1])+'H'+V.f1(e[0]-40)+'" stroke="#fff" stroke-width="1.5"/>'+V.flag(e[0]-70,e[1],'SA TAILLE',null,13);
     var sL=Tt.aL[0], sR=Tt.aR[0], cP=Ct.pv[0], sh0=Math.hypot(sL[0]-cP[0],sL[2]-cP[2])<Math.hypot(sR[0]-cP[0],sR[2]-cP[2])?sL:sR;
-    var sp=V.pj(cam,sh0); if(sp) over+='<circle cx="'+V.f1(sp[0])+'" cy="'+V.f1(sp[1])+'" r="9" fill="#FFC23D" stroke="#fff" stroke-width="2"/><path d="M'+V.f1(sp[0])+' '+V.f1(sp[1]+9)+'V'+V.f1(sp[1]+52)+'" stroke="#FFC23D" stroke-width="2"/>'+V.flag(sp[0],sp[1]+64,'ÉPAULE SUR LA TAILLE','#FFC23D',14); }
+    var sp=V.pj(cam,sh0); if(sp) over+='<circle cx="'+V.f1(sp[0])+'" cy="'+V.f1(sp[1])+'" r="9" fill="#FFC23D" stroke="#fff" stroke-width="2"/>'+gLab(sp[0]+9,sp[1],sp[1]+56,'ÉPAULE SUR LA TAILLE','#FFC23D',14); }
   if(arm3){ var A=['aL','aR'].map(function(k){ return Tt[k].map(function(q){ return V.pj(cam,q); }); });
     if(A.every(function(a){ return a.every(Boolean); })){ var d=A.map(function(a){ return V.pl(a); }).join(''), lc=' fill="none" stroke-linecap="round" stroke-linejoin="round"';
       over='<path d="'+d+'" stroke="#FFC23D" stroke-width="11" opacity=".3"'+lc+'/><path d="'+d+'" stroke="#FFC23D" stroke-width="6"'+lc+'/><path d="'+d+'" stroke="#fff" stroke-width="2.2"'+lc+'/>'+over; } }
   if(arm3&&kw>.6){ var c=gThighs(Ct), q3=V.ring(cam,c[0],c[2],.22,.42);
     if(q3.length>2) under+='<polygon points="'+V.pts(q3)+'" fill="#FFC23D" fill-opacity=".14" stroke="#FFC23D" stroke-opacity=".5" stroke-width="2"/>';
     var e3=V.pj(cam,[c[0]+.24,.42,c[2]]), h3=V.pj(cam,[c[0],.4,c[2]+.2]);
-    if(e3) over+='<path d="M'+V.f1(e3[0]+4)+' '+V.f1(e3[1])+'H'+V.f1(e3[0]+46)+'" stroke="#FFC23D" stroke-width="1.5"/>'+V.flag(e3[0]+100,e3[1],'CERCLE DE FER : LES JAMBES','#FFC23D',12);
-    if(h3) over+='<path d="M'+V.f1(h3[0])+' '+V.f1(h3[1]-6)+'V'+V.f1(h3[1]-44)+'" stroke="#fff" stroke-width="1.5"/>'+V.flag(h3[0],h3[1]-54,'LES MAINS SE REJOIGNENT',null,11); }
+    if(e3) over+=gLab(e3[0]+4,e3[1],e3[1]+48,'CERCLE DE FER : LES JAMBES','#FFC23D',12);
+    if(h3) over+=gLab(h3[0],h3[1]-6,h3[1]-80,'LES MAINS SE REJOIGNENT',null,11,'#fff'); }
   if(arm3){ /* médaillon schématique « vu du dessus » : ce qui se perd en 3D */
     var cx=64,cy=74,k=kw,R=Math.PI/180,arc=function(a0,a1){ var s='',i; for(i=0;i<=16;i++){ var a=(a0+(a1-a0)*i/16)*R; s+=(i?'L':'M')+V.f1(cx+27*Math.cos(a))+' '+V.f1(cy+2+17*Math.sin(a)); } return s; };
     var eL=90+k*170, eR=90-k*170, hL=[cx+27*Math.cos(eL*R),cy+2+17*Math.sin(eL*R)], hR=[cx+27*Math.cos(eR*R),cy+2+17*Math.sin(eR*R)];
@@ -1800,21 +1852,23 @@ function gRender(){
       '<circle cx="'+V.f1(hL[0])+'" cy="'+V.f1(hL[1])+'" r="4" fill="#fff"/><circle cx="'+V.f1(hR[0])+'" cy="'+V.f1(hR[1])+'" r="4" fill="#fff"/>'+
       '<circle cx="'+(cx+27)+'" cy="'+(cy+14)+'" r="8" fill="#FFC23D"/>'+
       '<text x="'+cx+'" y="'+(cy+68)+'" text-anchor="middle" font-family="Chakra Petch,Verdana,sans-serif" font-weight="700" font-size="10" fill="#C7CEDF">VU DU DESSUS</text></g>'; }
-  if(bad&&t>1.7){ var hp2=V.pj(cam,Tt.hd[0]); if(hp2){ var kk=Math.min(1,(t-1.7)/.2); over+='<g opacity="'+V.f1(kk)+'"><circle cx="'+V.f1(hp2[0])+'" cy="'+V.f1(hp2[1])+'" r="22" fill="#FF4F6D" fill-opacity=".22" stroke="#FF4F6D" stroke-width="3"/></g>'+V.flag(hp2[0]+95,hp2[1]-48,'TÊTE CONTRE LE VENTRE','#FF4F6D',13)+V.flag(hp2[0]+95,hp2[1]-24,'DANGER','#FF4F6D',13); } }
+  if(!arm3&&(bad||G.seg<2)){ var km=bad?Math.min(1,Math.max(0,(t-1.7)/.2)):G.seg===1?1:V.sm(Math.max(0,(t-1.2)/.3)); if(km>0) over+=gMed(bad,km); }
+  if(bad&&t>1.7){ var hp2=V.pj(cam,Tt.hd[0]); if(hp2){ var kk=Math.min(1,(t-1.7)/.2); over+='<g opacity="'+V.f1(kk)+'"><circle cx="'+V.f1(hp2[0])+'" cy="'+V.f1(hp2[1])+'" r="22" fill="#FF4F6D" fill-opacity=".22" stroke="#FF4F6D" stroke-width="3"/></g>'+gLab(hp2[0]+16,hp2[1]-16,72,'TÊTE CONTRE LE VENTRE','#FF4F6D',13)+V.flag(V.VW,98,'DANGER','#FF4F6D',13); } }
   V.draw(svg,cam,F,{balls:[V.hands(Ct)],under:under,over:over});
-  var cp=document.getElementById('gcap'); cp.hidden=false; cp.innerHTML=bad?'<i class="no">✗</i><span>La tête contre son ventre&nbsp;: ta tête et ton cou prennent tout le choc. Baisse-la à hauteur de sa taille, et fais-la passer sur le côté.</span>':'<i>'+(G.seg+1)+'</i><span>'+seg[2]+'</span>';
+  var cp=document.getElementById('gcap'); cp.hidden=false; cp.innerHTML=bad?'<i class="no">✗</i><span>La tête contre son ventre&nbsp;: ta tête et ton cou prennent tout le choc. Plie les jambes pour descendre&nbsp;: ta tête arrive à hauteur de sa taille et passe sur le côté. Tes yeux restent sur ses hanches.</span>':'<i>'+(G.seg+1)+'</i><span>'+seg[2]+'</span>';
 }
 function gShadowSt(u){ var M=E3.mixPose,P=E3.P,sm=E3.sm,p;
   if(RM){ p=u<1?P.low:u<2?P.shadow:u<3.4?P.shadowW:P.stand; return {x:0,z:0,h:90,pose:p}; }
   if(u<1) p=M('stand','low',sm(u)); else if(u<1.5) p=M('low','shadow',sm((u-1)/.5)); else if(u<2) p=P.shadow; else if(u<2.6) p=M('shadow','shadowW',sm((u-2)/.6)); else if(u<3.4) p=M('shadowW','stand',sm((u-2.6)/.8)); else p=P.stand; return {x:0,z:0,h:90,pose:p}; }
 function gShadow(){
   var svg=document.getElementById('gsv'); fitVB(svg); var u=G.t%G_REP, rep=Math.floor(G.t/G_REP), cam=E3.mkCam(G_SH), w='';
+  if(rep>=3) u=G_REP-.01; /* fini : le bonhomme debout, plus d'étiquette */
   G_WORDS.forEach(function(x){ if(u>=x[0]) w=x[1]; });
-  var hl=u<1?['lL','lR']:u<2?['hd']:u<2.7?['aL','aR']:null;
+  var hl=u<.6?null:u<1.2?['lL','lR']:u<2.2?['hd']:u<3?['aL','aR']:null;
   E3.draw(svg,cam,[{id:'T',col:COL.me,me:true,st:gShadowSt(u),hl:hl}],{over:w?E3.flag(E3.VW/2,46,w.toUpperCase(),'#FFC23D',22):''});
-  var cp=document.getElementById('gcap'); cp.hidden=false; cp.innerHTML='<i>'+Math.min(3,rep+1)+'</i><span>Debout, fais le geste dans le vide avec lui. Pas de contact à la maison&nbsp;!</span>';
+  var cp=document.getElementById('gcap'); cp.hidden=false; cp.innerHTML='<i>'+Math.min(3,rep+1)+'</i><span>Fais de la place autour de toi. Debout, fais le geste dans le vide avec lui. Pas de contact à la maison&nbsp;!</span>';
   var d=document.querySelectorAll('#ctl .dots i'); for(var i=0;i<d.length;i++) d[i].classList.toggle('on',i<=rep);
-  if(rep>=3){ G.mode='done'; if(!S.res.geste){ S.res.geste=true; G.xpNow=true; } gUI(); }
+  if(rep>=3){ G.mode='done'; if(!S.res.geste){ S.res.geste=true; G.xpNow=true; noter('geste',true,true); } gUI(); }
 }
 function vGeste(){
   return top('Le geste')+'<main class="play"><div class="pl-head">'+progM1('geste')+'<p class="k tag def">Le geste de la semaine · plaquer</p></div>'+
@@ -1830,9 +1884,9 @@ function gUI(){
     var h=''; if(G.seg===0) h+='<button class="sec" type="button" data-act="gbad">'+(G.bad?'Revoir le bon geste':'Voir le mauvais geste')+'</button>';
     h+='<div class="row"><button class="sec" type="button" data-act="greplay">'+IC.redo+'Revoir</button><button class="pri" type="button" data-act="gnext">'+(G.seg<2?'Image suivante':'À toi&nbsp;!')+'</button></div>';
     ctl.innerHTML=h; }
-  else if(G.mode==='shadow'){ tg.textContent='À toi · 3 fois'; q.innerHTML=Qh('Lève-toi, mets-toi à côté du téléphone.','Fais le geste avec lui, et dis-le fort&nbsp;!'); ctl.innerHTML='<div class="dots"><i></i><i></i><i></i></div><button class="sec" type="button" data-act="gstop">J’arrête</button>'; }
-  else { tg.hidden=true; cp.hidden=true; q.innerHTML=Qh('','Bravo&nbsp;! Montre ton geste à ton éduc à la prochaine séance.')+(G.xpNow&&!S.round?'<p class="xp">★ +15 XP</p>':'');
-    fb.innerHTML='<p class="fb ok"><b>✓ Le plaquage</b>J’avance et je vise mon oreille sur son dos, mon épaule sur sa taille, mes bras en cercle de fer sur ses jambes. Et «&nbsp;J’ai&nbsp;!&nbsp;» pour que tes copains sachent que tu le prends.</p>';
+  else if(G.mode==='shadow'){ tg.textContent='À toi · 3 fois'; q.innerHTML=Qh('Lève-toi, mets-toi à côté du téléphone.','Fais le geste avec lui, et dis les mots tout haut&nbsp;!'); ctl.innerHTML='<div class="dots"><i></i><i></i><i></i></div><button class="sec" type="button" data-act="gstop">J’arrête</button>'; }
+  else { tg.hidden=true; cp.hidden=true; q.innerHTML=Qh('','Bravo&nbsp;! Montre ton geste à ton éduc à la prochaine séance.')+(G.xpNow&&gagne('geste')?'<p class="xp">★ +15 XP</p>':'');
+    fb.innerHTML='<p class="fb ok"><b>✓ Le plaquage</b>J’avance et je vise mon oreille sur son dos, mon épaule sur sa taille, jamais plus haut, mes bras en cercle de fer sur ses jambes. Et je dis «&nbsp;J’ai&nbsp;!&nbsp;» pour que mes copains sachent que je le prends.</p>';
     ctl.innerHTML='<div class="row"><button class="sec" type="button" data-act="gagain">'+IC.redo+'Revoir le geste</button><button class="pri" type="button" data-act="next">Suivant</button></div>'; }
 }
 function gStart(){ stop(); G={mode:'learn',seg:0,t:0,bad:false,still:false,sc:gScene(false)}; gUI(); gRender();
@@ -1868,74 +1922,9 @@ function vEnd(){
 
 /* ---- app5.js ---- */
 /* =====================================================================
-   ÉCRANS ANNEXES : B Accueil, C ouverture de la mission 2, D squelette mission 3, E côté éducs, planche des poses
+   PLANCHE DES POSES (éducs et page seule, par le menu « ? »)
    ===================================================================== */
-function vHome(){
-  var P=POSTS[S.post];
-  return top('Accueil','Maquette B · Accueil de l’enfant')+'<main class="scr home">'+
-    '<p class="hello">Salut '+escH(PRENOM)+'&nbsp;!</p>'+
-    '<div class="mob" role="region" aria-label="Mon objectif"><div class="top2"><span class="k">Mon objectif · prochain match</span><span class="pp">'+P.lab+'</span></div><b>'+OBJ[S.post]+'</b><p>Mission 1 · Défendre · jusqu’au '+dFr(CFG.suivante)+'</p></div>'+
-    '<div class="ghost">La séance du jour, tes défis, ton équipe… Les autres cartes de l’Accueil ne changent pas.</div>'+
-    '<div class="nx">'+IC.lock+'<div><b>Mission 2 · Attaquer</b>S’ouvre '+dFr(CFG.suivante)+', après la séance</div></div>'+
-    '<p class="note">La carte reste en haut de l’Accueil de la fin de la mission 1 jusqu’à l’ouverture de la mission 2. Elle ne se coche pas : la réponse se donne à l’ouverture de la mission suivante.</p>'+
-  '</main>';
-}
-var M2A=[['souvent','Oui, souvent','✓','var(--green)','Super&nbsp;! Garde-le&nbsp;: ça devient un réflexe.'],['parfois','Une ou deux fois','½','var(--gold)','C’est un début. Cette semaine, essaie de le faire à chaque fois.'],['pas','Pas encore','…','var(--rose)','Ça viendra. On le revoit tout de suite.'],['nonjoue','Je n’ai pas joué ce poste','–','var(--dim)','Pas de souci&nbsp;: il reste valable la prochaine fois que tu joues à ce poste.']];
-function progM2(cur){ return ''; }
-function progM2_v3(cur){ var L=['ret','rap','a1','a2','obj'], h='<div class="prog m5" role="img" aria-label="Mission 2">'; L.forEach(function(k){ var i=L.indexOf(cur), j=L.indexOf(k); h+='<i class="'+(k===cur?'cur':(j<i?'done':''))+'"></i>'; }); return h+'</div>'; }
-function vM2(){
-  var P=POSTS[S.post], m=S.m2, h=top(m.ph==='retour'?'Ton objectif':'Attaquer','Mission 2 · '+P.name);
-  if(m.ph==='retour'){
-    h+='<main class="scr intro">'+progM2('ret')+'<p class="k rose">La semaine dernière</p><h1 class="h1">Ton objectif, tu l’as tenu&nbsp;?</h1>'+
-      '<div class="obj"><p class="k">Mission 1 · Défendre</p><b>'+OBJ[S.post]+'</b></div><div class="ans" role="group" aria-label="Ta réponse">'+
-      M2A.map(function(a){ return '<button type="button" data-act="m2ans" data-k="'+a[0]+'" aria-pressed="'+(m.ans===a[0])+'" style="--c:'+a[3]+'"><i>'+a[2]+'</i>'+a[1]+'</button>'; }).join('')+'</div>';
-    var a=M2A.filter(function(x){ return x[0]===m.ans; })[0];
-    if(a) h+='<p class="fb ok" role="status"><b>Merci&nbsp;! ★ +10 XP</b>'+a[4]+'</p>';
-    h+='<p class="note">Toutes les réponses rapportent les mêmes XP&nbsp;: on veut la vraie réponse, pas la bonne.</p></main><div class="cta"><button class="pri" type="button" data-act="m2next"'+(m.ans?'':' disabled')+'>Suivant</button></div>';
-    return h; }
-  h+='<main class="scr intro">'+progM2('a1')+'<p class="k rose">Rappel fait'+(m.rap==='ok'?'&nbsp;: bien placé&nbsp;!':'')+'</p><h1 class="h1">Attaquer</h1>'+
-    '<div class="mi att"><p class="k">Ton rôle quand on a le ballon</p><b>'+P.att[0]+'</b><p>'+P.att[1]+'</p></div>'+
-    '<ol class="sk"><li><i>3</i><p><b>Place-toi&nbsp;:</b> '+P.sc[2].ctx+'</p></li><li><i>4</i><p><b>Le choix&nbsp;:</b> '+P.sc[3].ctx+'</p></li><li><i>5</i><p><b>Ton objectif d’attaque&nbsp;:</b> '+OBJ2[S.post]+'</p></li></ol>'+
-    '<p class="note">Maquette&nbsp;: la suite de la mission 2 reprend les situations d’attaque de l’épisode 1, avec la caméra joueur «&nbsp;sortie de ruck&nbsp;» et le geste «&nbsp;porter debout&nbsp;» quand ils seront faits.</p></main>'+
-    '<div class="cta"><button class="pri" type="button" data-act="jump" data-s="pick">Terminer la maquette</button></div>';
-  return h;
-}
-function vM3(){
-  var P=POSTS[S.post], m=MOTS[S.post];
-  return top('Mission 3 · Parler','Maquette D · squelette, à écrire après le 25/11')+'<main class="scr wide">'+
-    '<p class="k rose">Ouverte le '+dFr('2026-12-12')+' · le même contenu pour les 8 postes</p><h1 class="h1">Les mots de l’équipe</h1>'+
-    '<ol class="sk">'+
-      '<li><i>1</i><p><b>Retour&nbsp;:</b> ton objectif d’attaque, tu l’as tenu&nbsp;? (4 réponses, comme en mission 2)</p></li>'+
-      '<li><i>2</i><p><b>Rappel&nbsp;:</b> une situation d’attaque de la mission 2, reposée sans la réponse.</p></li>'+
-      '<li><i>3</i><p><b>Qui dit quoi&nbsp;:</b> «&nbsp;Ligne&nbsp;!&nbsp;» puis «&nbsp;Jeu&nbsp;!&nbsp;» ('+({m9:'le 9',o10:'le 10',toi:'chaque joueur de la ligne'})[CFG.quiJeu]+'), «&nbsp;J’ai&nbsp;!&nbsp;», «&nbsp;Axe&nbsp;!&nbsp;», «&nbsp;Plus&nbsp;!&nbsp;». Une caméra joueur où l’enfant choisit le mot au bon moment.</p></li>'+
-      '<li><i>4</i><p><b>Le geste&nbsp;: dire.</b> «&nbsp;À toi&nbsp;», debout&nbsp;: le mot, fort, avec le bonhomme.</p></li>'+
-      '<li><i>5</i><p><b>Ton objectif&nbsp;:</b> «&nbsp;Je dis mon mot, fort, à chaque action.&nbsp;»</p></li></ol>'+
-    '<div class="card"><p class="k">'+P.name+' · tes mots</p><p><b>En défense&nbsp;:</b> '+m[0]+'</p><p><b>En attaque&nbsp;:</b> '+m[1]+'</p></div>'+
-    '<p class="note">Dépend de la réponse du 25/11 sur qui annonce «&nbsp;Ligne&nbsp;!&nbsp;» puis «&nbsp;Jeu&nbsp;!&nbsp;». Rien n’est écrit au-delà de ce squelette.</p></main>';
-}
-/* E · côté éducs : Progrès › Missions (données d'exemple) */
-var EX={fait:14,inscrits:20,postes:{pil:[2,1],tal:[2,0],l3:[2,1],m9:[1,1],o10:[2,1],ctr:[2,1],ail:[2,0],arr:[1,1]},
-  sit:[['Place-toi','Situation 1 · ta place sur un ruck pour eux',11],['Caméra joueur · départ','Partir au «&nbsp;Jeu&nbsp;!&nbsp;», ni avant ni après',6],['Caméra joueur · regarder','Regarder les hanches du porteur',9],['Le choix','Situation 2 · la fausse bonne idée',10]],
-  obj:[['Oui, souvent',4],['Une ou deux fois',5],['Pas encore',3],['Pas joué ce poste',1]]};
-function vEduc(){
-  var h=top('Progrès › Missions','Maquette E · côté éducs')+'<main class="scr wide">'+
-    '<p class="k">Missions de poste</p><h1 class="h2">Mission 1 · Défendre</h1><p class="note">Données d’exemple. Dans l’appli, les chiffres viennent des missions faites par les enfants (premier passage).</p>';
-  h+='<div class="card"><p class="k">Qui a fait la mission</p><p><b style="font-size:22px">'+EX.fait+'</b> enfants sur '+EX.inscrits+'</p><div class="bar" style="--c:var(--cyan)"><i style="width:'+Math.round(EX.fait/EX.inscrits*100)+'%"></i></div>'+
-    '<table class="etab"><thead><tr><th>Poste</th><th>Ont fait</th><th>Pas encore</th></tr></thead><tbody>'+
-    ORDER.map(function(id){ var v=EX.postes[id]; return '<tr><td>'+POSTS[id].name+'</td><td class="n">'+v[0]+'</td><td class="n">'+v[1]+'</td></tr>'; }).join('')+'</tbody></table>'+
-    '<button class="sec" type="button" data-act="toast" data-m="Maquette : la liste des prénoms vient de l’appli.">Voir qui</button></div>';
-  var worst=EX.sit.slice().sort(function(a,b){ return a[2]-b[2]; })[0];
-  h+='<div class="card"><p class="k">La situation la plus ratée</p><p><b>'+worst[0]+'</b>&nbsp;: '+worst[1]+'. '+worst[2]+' réussites sur '+EX.fait+'.</p><p class="note">À reprendre à l’entraînement, avec les mêmes mots&nbsp;: c’est la question de la semaine.</p>'+
-    '<table class="etab"><thead><tr><th>Étape</th><th>Réussi</th><th></th></tr></thead><tbody>'+
-    EX.sit.map(function(s){ var p=Math.round(s[2]/EX.fait*100); return '<tr><td>'+s[0]+'</td><td class="n">'+s[2]+'/'+EX.fait+'</td><td style="width:38%"><div class="bar" style="--c:'+(p<50?'var(--red)':p<70?'var(--gold)':'var(--green)')+'"><i style="width:'+p+'%"></i></div></td></tr>'; }).join('')+'</tbody></table></div>';
-  var tot=EX.obj.reduce(function(a,b){ return a+b[1]; },0);
-  h+='<div class="card"><p class="k">Les objectifs&nbsp;: tenus&nbsp;?</p><p class="note">Réponses données à l’ouverture de la mission 2 ('+tot+' réponses).</p><table class="etab"><tbody>'+
-    EX.obj.map(function(o){ return '<tr><td>'+o[0]+'</td><td class="n">'+o[1]+'</td><td style="width:38%"><div class="bar"><i style="width:'+Math.round(o[1]/tot*100)+'%"></i></div></td></tr>'; }).join('')+'</tbody></table></div>';
-  h+='<div class="card"><p class="k">Rappel au rassemblement · 30 secondes</p><p class="note">La mission de la semaine et l’objectif de chaque poste, à lire avant le match.</p><table class="etab"><tbody>'+
-    ORDER.map(function(id){ return '<tr><td style="white-space:nowrap;vertical-align:top"><b>'+POSTS[id].name+'</b></td><td>'+OBJ[id]+'</td></tr>'; }).join('')+'</tbody></table></div>';
-  return h+'</main>';
-}
-var POSES=[['Courir',function(){ return E3.runPose(1.1,false); },'—'],['Attendre en ligne','ready','Bas, prêt à monter'],['Plaquer · 1. bas','low','Petits pas, bas'],['Plaquer · 2. épaule','tackle','Tête à hauteur de sa taille, sur le côté'],['Plaquer · 3. cercle de fer','wrap','Deux bras serrent les jambes'],['Mauvais geste','belly','Tête contre son ventre : jamais'],['Plaqueur au sol','lieF','Il ne lâche pas'],['Être plaqué','lieB','—'],['Se relever','kneel','Tout de suite'],['Gratter, debout','jackal','Sur ses pieds, par la porte'],['Protéger le ballon','guard','Sur ses pieds, au-dessus du ballon'],['Porter debout','carry','Buste droit, pas penché en avant'],['Ramasser','pick','—'],['Passer','pass','—'],['Lié dans le ruck','bound','—']];
+var POSES=[['Courir',function(){ return E3.runPose(1.1,false); },'—'],['Attendre en ligne','ready','Bas, prêt à monter'],['Plaquer · 1. bas','low','Petits pas, bas'],['Plaquer · 2. épaule','tackle','Tête à hauteur de sa taille, sur le côté'],['Plaquer · 3. cercle de fer','wrap','Deux bras serrent les jambes'],['Mauvais geste','belly','Tête contre son ventre : jamais'],['Plaqueur au sol','lieF','Il lâche et se relève tout de suite'],['Être plaqué','lieB','—'],['Se relever','kneel','Tout de suite'],['Gratter, debout','jackal','Sur ses pieds, par la porte'],['Protéger le ballon','guard','Sur ses pieds, au-dessus du ballon'],['Porter debout','carry','Buste droit, pas penché en avant'],['Ramasser','pick','—'],['Passer','pass','—'],['Lié dans le ruck','bound','—']];
 function vPoses(){
   return top('Planche des poses','Maquette · moteur 3D')+'<main class="scr wide"><p class="job">Les poses du fil de fer, à relire avec la règle M12&nbsp;: plaquage à deux bras entre la taille et les pieds, tête derrière&nbsp;; porteur qui ne penche pas le buste en avant.</p><div class="pz">'+
     POSES.map(function(p,i){ return '<figure><svg id="pz'+i+'" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+p[0]+'"></svg><figcaption>'+p[0]+(p[2]!=='—'?' · <span style="color:var(--dim)">'+p[2]+'</span>':'')+'</figcaption></figure>'; }).join('')+'</div></main>';
@@ -1954,11 +1943,13 @@ function drawPoses(){
    ===================================================================== */
 function render(){
   stop(); var s=S.scr; app.classList.toggle('fit',s==='sit'||s==='cj'||s==='geste');
-  app.innerHTML=s==='pick'?vPick():s==='intro'?vIntro():s==='sit'?vSit():s==='cj'?vCJ():s==='geste'?vGeste():s==='obj'?vObj():s==='end'?vEnd():s==='home'?vHome():s==='m2'?vM2():s==='m3'?vM3():s==='educ'?vEduc():s==='poses'?vPoses():vPick();
+  if(ENFANT&&(s==='pick'||s==='poses')) s=S.scr='wait';
+  app.innerHTML=s==='wait'?vWait():s==='nopost'?vNoPost():s==='pick'?vPick():s==='intro'?vIntro():s==='sit'?vSit():s==='cj'?vCJ():s==='geste'?vGeste():s==='obj'?vObj():s==='end'?vEnd():s==='poses'?vPoses():vPick();
   if(s==='sit'){ var ths=app.querySelectorAll('[data-th]'); for(var i=0;i<ths.length;i++) thumb(ths[i]); drawSit(true); }
   else if(s==='cj'){ if(S.post==='arr') arStart(); else { bindCJ(); cjStart(false); } }
   else if(s==='geste') gStart();
   else if(s==='poses') drawPoses();
+  else if(s==='intro') fitNick();
 }
 function scrollTop(){ try{ window.scrollTo(0,0); }catch(e){} }
 function go(scr,i){ S.scr=scr; S.i=i||0; S.phase='brief'; S.pos=null; render(); scrollTop(); }
@@ -1966,20 +1957,19 @@ var toastT=0;
 function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(function(){ t.hidden=true; },2600); }
 function menu(open){
   var m=document.getElementById('menu');
-  if(!open){ m.hidden=true; m.innerHTML=''; return; }
-  var it=[['intro',0,'Accroche'],['sit',0,'1 · Place-toi (situation 1)'],['cj',0,'2 · Caméra joueur'],['sit',1,'3 · Le choix (situation 2)'],['geste',0,'4 · Le geste'],['obj',0,'5 · Mon objectif'],['end',0,'Fin de la mission']];
-  var ot=[['home',0,'B · Accueil : la carte « Mon objectif »'],['m2',0,'C · Mission 2 : le retour et le rappel'],['m3',0,'D · Mission 3 « Parler » (squelette)'],['educ',0,'E · Côté éducs : Progrès › Missions'],['poses',0,'Planche des poses du moteur 3D']];
-  var b=function(x){ var on=S.scr===x[0]&&(x[0]!=='sit'||(S.i===x[1]&&S.flow==='m1')); return '<button class="mn'+(on?' on':'')+'" type="button" data-act="jump" data-s="'+x[0]+'" data-i="'+x[1]+'">'+x[2]+'</button>'; };
-  var seg=function(key,opts){ return '<div class="seg">'+opts.map(function(o){ return '<button type="button" data-act="cfg" data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(CFG[key]===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'; };
-  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Menu de la maquette"><p class="k">Maquette cible · '+POSTS[S.post].name+'</p><p>Aller à un écran. Rien n’est enregistré.</p>'+
-    it.map(b).join('')+'<p class="k" style="margin-top:8px">Autres écrans</p>'+ot.map(b).join('')+
-    '<div class="cfg"><p class="k">Réglages du 25/11</p><p>Qui annonce «&nbsp;Ligne&nbsp;!&nbsp;» puis «&nbsp;Jeu&nbsp;!&nbsp;»</p>'+seg('quiJeu',[['m9','Le 9'],['o10','Le 10'],['toi','Chaque joueur']])+
-    '<p>L’ailier, quand le jeu part de l’autre côté</p>'+seg('ailier',[['reste','Reste de son côté'],['ouvert','Toujours côté ouvert']])+'<p>Le centre&nbsp;: «&nbsp;Perce&nbsp;»</p>'+seg('perce',[['droit','Remplacé par «&nbsp;Droit&nbsp;»'],['perce','Textes d’origine']])+'<p class="note">Le 9 en défense (derrière le ruck, dans l’axe) et «&nbsp;regarde ses hanches&nbsp;»&nbsp;: textes à corriger sur place.</p></div>'+
+  if(!open||ENFANT){ m.hidden=true; m.innerHTML=''; return; }
+  var it=[['intro',0,'Accroche'],['sit',0,'1 · Place-toi'],['cj',0,'2 · Caméra joueur'],['sit',1,'3 · Le choix'],['geste',0,'4 · Le geste'],['obj',0,'5 · Mon objectif'],['end',0,'Fin de la mission']];
+  var b=function(x){ var on=S.scr===x[0]&&(x[0]!=='sit'||S.i===x[1]); return '<button class="mn'+(on?' on':'')+'" type="button" data-act="jump" data-s="'+x[0]+'" data-i="'+x[1]+'">'+x[2]+'</button>'; };
+  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Aller à un écran"><p class="k">'+MQL+' · '+POSTS[S.post].name+'</p><p>Aller à un écran. Rien n’est enregistré.</p>'+
+    it.map(b).join('')+'<p class="k" style="margin-top:8px">Pour les éducs</p>'+b(['poses',0,'Planche des poses'])+
     '<button class="mn" type="button" data-act="jump" data-s="pick" data-i="0">Changer de poste</button>'+
     '<button class="sec" type="button" data-act="closemenu" style="margin-top:6px">Fermer</button></div>';
   m.hidden=false;
 }
-function startM1(){ S.flow='m1'; S.ord={}; go('sit',0); }
+/* reprise (enfant) : la première étape pas encore faite */
+var FLUX=['s1','cj','s2','geste','obj'];
+function premiere(){ for(var i=0;i<FLUX.length;i++) if(!S.prem[FLUX[i]]) return FLUX[i]; return null; }
+function startM1(){ S.flow='m1'; S.ord={}; var k=S.round?null:premiere(); if(k==='cj') go('cj'); else if(k==='s2') go('sit',1); else if(k==='geste') go('geste'); else if(k==='obj') go('obj'); else go('sit',0); }
 document.addEventListener('click',function(ev){
   var a=ev.target.closest('[data-act]');
   if(!a){ if(ev.target.id==='menu') menu(false); return; }
@@ -1987,20 +1977,18 @@ document.addEventListener('click',function(ev){
   var k=a.dataset.act, sc=SC&&SC[S.i];
   if(k==='menu') menu(true);
   else if(k==='closemenu') menu(false);
-  else if(k==='jump'){ menu(false); var s=a.dataset.s; S.flow='m1';
+  else if(k==='jump'){ if(ENFANT) return; menu(false); var s=a.dataset.s; S.flow='m1';
     if(s==='end'&&S.res.s1==null) S.res={s1:'ok',cj:'ok',s2:'near',geste:true,obj:true};
-    if(s==='m2'){ S.m2={ph:'retour',ans:null,rap:null}; }
     go(s,+a.dataset.i); }
-  else if(k==='cfg'){ CFG[a.dataset.k]=a.dataset.v; applyCfg(); build(); menu(false); var keep=S.scr; if(keep==='sit'||keep==='cj') go(keep,S.i); else render(); }
+  else if(k==='avis') demanderAvis();
   else if(k==='post'){ setPost(a.dataset.p); go('intro'); }
   else if(k==='start') startM1();
   else if(k==='ready') ready();
   else if(k==='valid'){ if(S.pos) answer(sc.judge(S.pos[0],S.pos[1])); }
-  else if(k==='pick'){ var c=sc.choices.filter(function(x){ return x.k===a.dataset.k; })[0]; answer([c.v,c.fb]); }
+  else if(k==='pick'){ var c=sc.choices.filter(function(x){ return x.k===a.dataset.k; })[0]; answer([c.v,c.fb],c.k); }
   else if(k==='replay') drawSit(false);
   else if(k==='next'){
-    if(S.scr==='sit'&&S.flow==='m2'){ S.m2.ph='suite'; S.flow='m1'; go('m2'); }
-    else if(S.scr==='sit') go(S.i===0?'cj':'geste');
+    if(S.scr==='sit') go(S.i===0?'cj':'geste');
     else if(S.scr==='cj') go('sit',1);
     else if(S.scr==='geste') go('obj'); }
   else if(k==='cjgo'){ CJ.ph=RM?'wait':'fly'; CJ.fly=0; CJ.t=0; cjUI(); }
@@ -2011,27 +1999,23 @@ document.addEventListener('click',function(ev){
   else if(k==='arnext') arSit(1);
   else if(k==='arredo') arSit(AR.si);
   else if(k==='cjretry') cjStart(true);
-  else if(k==='cjagain'){ S.cjFake=true; cjStart(true); }
+  else if(k==='cjagain') cjStart(true);
   else if(k==='gnext'){ if(G.seg<2){ G.seg++; G.bad=false; G.sc=gScene(false); G.t=G_SEG[G.seg][0]; G.still=false; } else { G.mode='shadow'; G.t=0; } gUI(); if(G.mode==='shadow') gShadow(); }
   else if(k==='greplay'){ G.t=G.bad?G_BAD[0]:G_SEG[G.seg][0]; G.still=false; }
   else if(k==='gbad'){ G.bad=!G.bad; G.sc=gScene(G.bad); G.t=G.bad?G_BAD[0]:G_SEG[G.seg][0]; G.still=false; gUI(); }
   else if(k==='gstop'){ G.mode='done'; gUI(); }
   else if(k==='gagain') gStart();
-  else if(k==='objok'){ S.res.obj=true; go('end'); }
-  else if(k==='again'){ S.round++; S.res={}; S.ord={}; S.cjFake=true; startM1(); }
-  else if(k==='quit'){ try{ if(window.parent!==window) window.parent.postMessage({type:'mpostes',action:'quit'},location.origin); }catch(e){} toast('Maquette : retour à l’appli (onglet Missions).'); }
+  else if(k==='objok'){ if(!S.res.obj){ S.res.obj=true; noter('obj',true,true); } go('end'); }
+  else if(k==='again'){ S.round++; S.res={}; S.ord={}; startM1(); }
+  else if(k==='quit') fermer();
   else if(k==='toast') toast(a.dataset.m);
-  else if(k==='m2ans'){ S.m2.ans=a.dataset.k; render(); }
-  else if(k==='m2next'){ S.flow='m2'; S.ord={}; go('sit',0); }
   else if(k==='back'){
     var s2=S.scr;
-    if(s2==='pick') toast('Maquette : retour à l’onglet Missions.');
-    else if(s2==='intro'||s2==='home'||s2==='m3'||s2==='educ'||s2==='poses') go('pick');
-    else if(s2==='m2') go(S.m2&&S.m2.ph==='suite'?'pick':'pick');
+    if(s2==='pick'||s2==='wait'||s2==='nopost'||(s2==='intro'&&ENFANT)) fermer();
+    else if(s2==='intro'||s2==='poses') go('pick');
     else if(s2==='sit'){
       if(S.phase==='reveal'){ S.phase='ask'; S.pos=null; render(); }
       else if(S.phase==='ask'){ S.phase='brief'; S.pos=null; render(); }
-      else if(S.flow==='m2'){ S.flow='m1'; S.m2.ph='retour'; go('m2'); }
       else if(S.i===0) go('intro'); else go('cj'); }
     else if(s2==='cj') go('sit',0);
     else if(s2==='geste') go('sit',1);
@@ -2040,11 +2024,39 @@ document.addEventListener('click',function(ev){
   }
 });
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') menu(false); if((ev.key===' '||ev.key==='Enter')&&S.scr==='cj'&&CJ&&CJ.ph==='wait'&&!ev.target.closest('button')){ ev.preventDefault(); cjTap(); } });
-window.addEventListener('message',function(e){ if(e.origin!==location.origin||!e.data||e.data.type!=='init') return; if(e.data.prenom){ PRENOM=String(e.data.prenom).slice(0,24); render(); } });
+/* =====================================================================
+   MESSAGES DE L'APPLI (même site, la fenêtre qui contient la page, rien d'autre)
+   init : {mode, prenom, poste, etapes:{place:ok, cj:ok, …} (les étapes déjà faites), rdv, ouverture, suivante, auj, mes (avis de l'éduc)}
+   etapeOk : l'appli a bien reçu l'étape (rien à faire ici : elle la garde si le réseau manque) ; avisOk : l'avis de l'éduc est enregistré.
+   ===================================================================== */
+var DATE=/^\d{4}-\d{2}-\d{2}$/;
+function initDe(d){
+  var p=nomOk(d.prenom); if(p) PRENOM=p;
+  ['ouverture','suivante','rdv','auj'].forEach(function(k){ if(typeof d[k]==='string'&&(d[k]===''||DATE.test(d[k]))) CFG[k]=d[k]; });
+  if(Array.isArray(d.mes)){ MES={}; d.mes.forEach(function(x){ if(x&&POSTS[x.poste]) MES[cle(x)]=x.avis; }); }
+  if(!ENFANT){ render(); return; }
+  var po=String(d.poste||''); if(!POSTS[po]){ S.scr='nopost'; render(); return; }
+  setPost(po);
+  var et=d.etapes&&typeof d.etapes==='object'?d.etapes:{};
+  for(var k in ETAPE){ var e=ETAPE[k]; if(Object.prototype.hasOwnProperty.call(et,e)){ S.sent[k]=true; S.prem[k]=true; S.res[k]=k==='geste'||k==='obj'?true:(et[e]===true?'ok':'near'); } }
+  if(!premiere()) S.round=1;
+  S.scr='intro'; render();
+}
+window.addEventListener('message',function(e){
+  if(e.origin!==location.origin||e.source!==window.parent||!DANS_APPLI) return;
+  var d=e.data; if(!d||typeof d!=='object') return;
+  if(d.mp==='init') initDe(d);
+  else if(d.mp==='avisOk'&&d.retour&&typeof d.retour==='object'&&POSTS[d.retour.poste]){ MES[cle(d.retour)]=d.retour.avis; ebUp(); }
+});
 
-window.MQ={S:S,CFG:CFG,POSTS:POSTS,ORDER:ORDER,E3:E3,SC3:SC3,go:go,render:render,setPost:setPost,applyCfg:applyCfg,build:build,
+window.MQ={S:S,CFG:CFG,POSTS:POSTS,ORDER:ORDER,E3:E3,SC3:SC3,OBJ:OBJ,MODE:MODE,go:go,render:render,setPost:setPost,build:build,startM1:startM1,initDe:initDe,
   cj:function(){ return CJ; },ar:function(){ return AR; },arPick:function(k){ arPick(k); },g:function(){ return G; },gRender:function(){ gRender(); },gScene:gScene,cjTap:cjTap,cjAnswer:cjAnswer,sc:function(){ return SC; },rdv:rdv};
-applyCfg(); setPost('l3'); render();
+/* éducs ou page seule : ?p=poste&s=situation ouvre un écran précis (« Voir » dans les retours des éducs) ;
+   1 Place-toi, 2 Caméra joueur, 3 Le choix, 4 Le geste, 0 la fin */
+setPost('l3');
+if(!ENFANT&&POSTS[QS.p]){ setPost(QS.p); var s0={'1':['sit',0],'2':['cj',0],'3':['sit',1],'4':['geste',0],'0':['obj',0]}[QS.s]; if(s0){ S.scr=s0[0]; S.i=s0[1]; } else S.scr='intro'; }
+render();
+versAppli({mp:'pret'});
 
 })();
 </script>
