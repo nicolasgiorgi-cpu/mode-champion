@@ -227,8 +227,15 @@ window.MC = window.MC || {};
   // (par enfant) et repart à la prochaine occasion : l'enfant continue de jouer. Avant l'ouverture, ou sans poste : l'Accueil.
   function kidId() { var K = app.S.kid; return K && K.joueur ? K.joueur.id : null; }
   function fileKey() { var id = kidId(); return id ? 'mc-mpfile:' + id : null; }
-  function fileLire() { var k = fileKey(), l = k && app.lsGet(k); return Array.isArray(l) ? l : []; }
-  function fileEcrire(l) { var k = fileKey(); if (k) app.lsSet(k, l && l.length ? l : null); }
+  // la file en mémoire fait foi pendant la session (le stockage peut échouer sans rien dire : navigation privée, plein) ;
+  // le stockage la garde d'une ouverture à l'autre
+  var fileMem = {};
+  function fileLire() {
+    var k = fileKey(); if (!k) return [];
+    if (!fileMem[k]) { var l = app.lsGet(k); fileMem[k] = Array.isArray(l) ? l : []; }
+    return fileMem[k].slice();
+  }
+  function fileEcrire(l) { var k = fileKey(); if (!k) return; fileMem[k] = l && l.length ? l.slice() : []; app.lsSet(k, l && l.length ? l : null); }
   function missionIci() { return MP.missionDuMoment(MC.CONFIG.MISSIONS_POSTE, MP.heureParis()); }
   MC.mpEtat = function (me) { return MP.etatEnfant(me || app.S.me, missionIci(), fileLire()); };
   var envoi = null;
@@ -247,8 +254,9 @@ window.MC = window.MC || {};
         versPage({ mp: 'etapeOk', etape: e.etape });
         return suivante();
       }, function (err) {
-        // refusée par le serveur (valeur ou poste qui ne va pas) : on ne la renverra jamais ; le reste attend la prochaine fois
-        if (err && err.code === 'invalide' && kidId() === who) { fileEcrire(fileLire().slice(1)); return suivante(); }
+        // refusée par le serveur (valeur ou poste qui ne va pas : code 'etape') : on ne la renverra jamais ; toute autre erreur
+        // (réseau, serveur pas encore en v94 : « Action inconnue ») : elle attend la prochaine fois, avec le reste
+        if (err && err.code === 'etape' && kidId() === who) { fileEcrire(fileLire().slice(1)); return suivante(); }
       });
     }
     envoi = suivante().then(function () { envoi = null; }, function () { envoi = null; });
@@ -265,9 +273,11 @@ window.MC = window.MC || {};
   }
   function initEnfant() {
     var me = app.S.me, et = MC.mpEtat(me), M = et.mission;
-    if (!M || !et.poste || !me) return;
-    versPage({ mp: 'init', mode: 'enfant', prenom: (me.joueur && me.joueur.prenom) || '', poste: et.poste, etapes: et.etapes,
-      ouverture: M.ouverture.slice(0, 10), suivante: (M.suivante || '').slice(0, 10), rdv: M.rdv || '', auj: MP.heureParis().slice(0, 10) });
+    if (!M || !me) return;
+    var h = MP.heureParis();   // sans poste (retiré entre-temps) : la page le dit (« Demande ton poste à ton éduc »)
+    versPage({ mp: 'init', mode: 'enfant', prenom: (me.joueur && me.joueur.prenom) || '', poste: et.poste || '', etapes: et.etapes,
+      ouverture: M.ouverture.slice(0, 10), suivante: (M.suivante || '').slice(0, 10), rdv: M.rdv || '', auj: h.slice(0, 10),
+      avantSuivante: !M.suivante || h < M.suivante });
   }
   app.route('/mission-poste', function (p, q, cur) {
     return app.loadMe().then(function (me) {

@@ -1,7 +1,7 @@
 /* =========================================================
    Mode champion · M12 — les icônes des 8 cartes Skills et les étoiles (visuels v2, 25/10/2026)
    Style « néon trophée » : corps plein de la couleur de la carte, facette sombre, tranche dessous,
-   liseré clair et traits de mouvement en néon. Choisis par Nicolas et Marcel (un dessin par carte).
+   liseré clair et traits de mouvement en néon. Choisis par le propriétaire (un dessin par carte).
    Fabriqués par le générateur du doc claude/mode-champion-visuels-v2-sources.md (style.py + icons.py).
    - MC.ICO_SK[carte](u) : le SVG (viewBox 0 0 100 100) ; u = suffixe unique par instance (id des clipPath).
    - MC.etoileSvg(etat, taille, u) : l'étoile à facettes, 5 états : a_gagner, mission, gagnee, brille, nouvelle.

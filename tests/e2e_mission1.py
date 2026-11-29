@@ -69,12 +69,36 @@ with sync_playwright() as p:
         clic('[data-act=objok]'); pg.wait_for_timeout(150)
         check(po + ' · la fin : +XP', 'XP' in pg.text_content('.stars') and ev('document.scrollingElement.scrollWidth<=document.documentElement.clientWidth+1'))
 
+    # ----- (relecture du 29/11) la première décision de « Caméra joueur » compte : revenir en arrière et rejouer ne la remplace pas -----
+    ev("MQ.setPost('ctr'); MQ.S.done=true; MQ.go('cj')"); pg.wait_for_timeout(250)
+    clic('[data-act=cjgo]'); pg.wait_for_function("MQ.cj().ph==='wait'", timeout=8000)
+    pg.wait_for_function("MQ.cj().status==='late'", timeout=15000)   # pas touché : trop tard
+    ev("MQ.go('sit',0)"); pg.wait_for_timeout(200); ev("MQ.go('cj')"); pg.wait_for_timeout(250)   # Retour, puis on y revient
+    clic('[data-act=cjgo]'); pg.wait_for_function("MQ.cj().ph==='wait'", timeout=8000)
+    pg.wait_for_function("MQ.cj().d>=MQ.cj().tOut+.05", timeout=8000); ev('MQ.cjTap()')
+    pg.wait_for_function("['freeze','end'].indexOf(MQ.cj().ph)>=0", timeout=15000)
+    if ev('MQ.cj().ph') == 'freeze':
+        pg.wait_for_timeout(700); ev("MQ.cjAnswer('hanches')"); pg.wait_for_timeout(150); clic('[data-act=cjcont]')
+    pg.wait_for_function("MQ.cj().ph==='end'", timeout=15000); pg.wait_for_timeout(150)
+    check('Retour puis rejouer : la caméra joueur garde la 1re décision (trop tard)', ev('MQ.S.res.cj') == 'near' and ev('MQ.S.cj1.depart') == 'late', (ev('MQ.S.res.cj'), ev('MQ.S.cj1')))
+    ev("MQ.setPost('arr'); MQ.S.done=true; MQ.go('cj')"); pg.wait_for_timeout(250)
+    clic('[data-act=argo]'); pg.wait_for_function("MQ.ar().ph==='decide'", timeout=15000); pg.wait_for_timeout(200)
+    clic('[data-act=arpick][data-k=rideau]'); pg.wait_for_function("MQ.ar().ph==='verdict'", timeout=15000)
+    check('arrière : le titre dit la situation, le verdict est dans la fenêtre (pas deux fois)', 'Bonne réponse' not in pg.inner_text('#plq') and 'Mauvaise réponse' not in pg.inner_text('#plq') and 'Mauvaise réponse' in pg.inner_text('body'), pg.inner_text('#plq'))
+    ev("MQ.go('sit',0)"); pg.wait_for_timeout(200); ev("MQ.go('cj')"); pg.wait_for_timeout(250)
+    clic('[data-act=argo]')
+    for k in ('balle', 'inter'):
+        pg.wait_for_function("MQ.ar().ph==='decide'", timeout=15000); pg.wait_for_timeout(200)
+        clic('[data-act=arpick][data-k=%s]' % k); pg.wait_for_function("MQ.ar().ph==='verdict'", timeout=15000); pg.wait_for_timeout(150)
+        if k == 'balle': clic('[data-act=arnext]')
+    check('arrière, Retour puis rejouer : la 1re réponse (3e rideau) compte', ev('MQ.S.res.cj') == 'near' and ev('MQ.S.ar1.ch[0]') == 'rideau', (ev('MQ.S.res.cj'), ev('MQ.S.ar1')))
+
     # ----- dans une fenêtre de l'appli (même site), mode enfant -----
     pg.goto(BASE + '?v=94'); pg.wait_for_timeout(300)
     ev("""window.__msgs=[]; window.addEventListener('message',function(e){ window.__msgs.push(e.data); });
       document.body.innerHTML='<iframe id="f" src="%s?enfant=1&v=94" style="position:fixed;inset:0;width:100%%;height:100%%;border:0"></iframe>'""" % BASE)
     pg.wait_for_function("window.__msgs.some(function(m){return m&&m.mp==='pret'})", timeout=8000)
-    check('enfant : la page dit « pret »', True)
+    check('enfant : la page dit « pret »', ev("window.__msgs.some(function(m){return m&&m.mp==='pret'})"))
     f = pg.frame_locator('#f'); fr = [x for x in pg.frames if x.url.find('enfant=1') >= 0][0]
     check('enfant : en attendant l\'appli, « Un instant… »', 'Un instant' in fr.text_content('main'))
     ev("document.getElementById('f').contentWindow.postMessage({mp:'init',prenom:'Zorro',poste:'zz',etapes:{}},location.origin)"); pg.wait_for_timeout(200)

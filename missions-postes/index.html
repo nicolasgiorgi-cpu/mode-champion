@@ -1198,7 +1198,7 @@ function stop(){ if(raf) cancelAnimationFrame(raf); raf=0; clearTimeout(tmo); tm
 function loop(fn){ var id=0,last=0,on=true; var st=function(now){ if(!on) return; var dt=last?Math.min(.05,(now-last)/1000):0; last=now; fn(dt); if(on) id=requestAnimationFrame(st); }; id=requestAnimationFrame(st); loopStop=function(){ on=false; cancelAnimationFrame(id); }; }
 var app=document.getElementById('app');
 function build(){ SC=POSTS[S.post].sc.map(prep); }
-function setPost(id){ S.post=id; S.round=0; S.ord={}; S.res={}; S.sent={}; S.prem={}; build(); app.style.setProperty('--poste',POSTS[id].col); }
+function setPost(id){ S.post=id; S.round=0; S.ord={}; S.res={}; S.sent={}; S.prem={}; S.cj1=null; S.ar1=null; build(); app.style.setProperty('--poste',POSTS[id].col); }
 function shuf(n){ var a=[],i,j,t; for(i=0;i<n;i++) a.push(i); for(i=n-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 
 /* =====================================================================
@@ -1261,7 +1261,8 @@ function progM1(cur){ return ''; }
 /* Dates : le prochain rendez-vous (donné par l'appli), la mission suivante */
 var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 function dFr(iso,court){ var d=new Date(iso+'T12:00:00'); return (court?'':JOURS[d.getDay()]+' ')+d.getDate()+(d.getDate()===1?'er':'')+' '+MOIS[d.getMonth()]; }
-function avantSuivante(){ return aujParis()<CFG.suivante; }
+/* l'appli dit si la suivante est déjà ouverte (elle connaît l'heure, pas seulement le jour) ; sinon, au jour près */
+function avantSuivante(){ return typeof CFG.avantSuivante==='boolean'?CFG.avantSuivante:aujParis()<CFG.suivante; }
 function rdv(){ var t=aujParis(), L=[]; if(CFG.rdv&&CFG.rdv>=t&&CFG.rdv<CFG.suivante) L.push([CFG.rdv,SEANCES[CFG.rdv]||'Entraînement']); if(CFG.suivante>=t&&L.length) L.push([CFG.suivante,SEANCES[CFG.suivante]||'Séance du samedi']); return L; }
 
 /* ---------- Choix du poste (éducs, ou page seule) ---------- */
@@ -1624,7 +1625,10 @@ function cjTap(){
 }
 function cjLaunch(delta){
   CJ.anW=warp(CJ.an,delta); CJ.scene=SC3.build(CJ.sc,CJ.anW,{lab:CJ.lab});
-  CJ.dEnd=CJ.anW.dur; CJ.tF=CJ.carrier?CJ.tKey+Math.max(0,delta):null; CJ.ph='run'; cjUI();
+  CJ.dEnd=CJ.anW.dur; CJ.tF=CJ.carrier?CJ.tKey+Math.max(0,delta):null; CJ.ph='run';
+  /* la première décision compte (relecture du 29/11) : revenir en arrière et rejouer ne la remplace pas */
+  if(S.res.cj==null&&!S.cj1) S.cj1={depart:CJ.status,regard:null};
+  cjUI();
 }
 function cjTick(dt){
   if(!CJ) return;
@@ -1634,12 +1638,13 @@ function cjTick(dt){
     cjRender(); return; }
   if(CJ.ph==='run'||CJ.ph==='after'){ CJ.d+=dt;
     if(CJ.ph==='run'&&CJ.tF!=null&&CJ.d>=CJ.tF){ CJ.d=CJ.tF; CJ.ph='freeze'; CJ.zoom=0; cjUI(); }
-    else if(CJ.d>CJ.dEnd+.6){ CJ.d=CJ.dEnd+.6; CJ.ph='end'; if(S.res.cj==null){ S.res.cj=cjResult(); CJ.xpNow=S.res.cj==='ok'; noter('cj',{depart:CJ.status,regard:CJ.ans||''},S.res.cj==='ok'); } cjUI(); }
+    else if(CJ.d>CJ.dEnd+.6){ CJ.d=CJ.dEnd+.6; CJ.ph='end'; if(S.res.cj==null){ var c1=S.cj1||{depart:CJ.status,regard:null}, rg=CJ.carrier?(c1.regard!=null?c1.regard:(CJ.ans||'')):'';
+      S.res.cj=c1.depart==='pile'&&(!CJ.carrier||rg==='hanches')?'ok':'near'; CJ.xpNow=S.res.cj==='ok'; noter('cj',{depart:c1.depart,regard:rg},S.res.cj==='ok'); } cjUI(); }
     cjRender(); return; }
   if(CJ.ph==='freeze'){ if(CJ.zoom<.6){ CJ.zoom+=dt; if(CJ.zoom>=.6||RM){ CJ.zoom=.6; cjHotspots(); } cjRender(); } }
   if(CJ.ph==='offside'){ CJ.t+=0; }
 }
-function cjAnswer(k){ CJ.ans=k; CJ.ph='verdict'; cjHotspots(k); cjUI(); cjRender(); }
+function cjAnswer(k){ CJ.ans=k; if(S.res.cj==null&&S.cj1&&S.cj1.regard==null) S.cj1.regard=k; CJ.ph='verdict'; cjHotspots(k); cjUI(); cjRender(); }
 function cjStart(keep){ stop(); cjSetup(); if(keep){ CJ.ph='wait'; } cjUI(); cjRender(); loop(cjTick); }
 function bindCJ(){
   var svg=document.getElementById('cjsv'); if(!svg) return;
@@ -1760,7 +1765,8 @@ function arTick(dt){ if(!AR) return;
   if(AR.ph==='fly'){ AR.fly+=dt; if(AR.fly>=1.6||RM){ AR.ph='play'; arUI(); } arRender(); return; }
   if(AR.ph==='play'){ var tF=ARS[AR.si].tF; AR.d+=RM?tF:dt*.85; if(AR.d>=tF){ AR.d=tF; AR.ph='decide'; AR.left=AR_SEC; arUI(); } arRender(); return; }
   if(AR.ph==='decide'){ var l0=Math.ceil(AR.left); AR.left-=dt; if(AR.left<=0){ arPick(null); return; } if(Math.ceil(AR.left)!==l0){ var n=document.querySelectorAll('.arsec'); for(var j=0;j<n.length;j++) n[j].textContent=Math.ceil(AR.left); } arRender(); return; }
-  if(AR.ph==='out'){ AR.d+=RM?10:dt; if(AR.d>=AR.an.dur){ AR.d=AR.an.dur; AR.ph='verdict'; if(AR.res[AR.si]==null){ AR.res[AR.si]=AR.o&&AR.o.v==='ok'?'ok':'no'; AR.ch[AR.si]=AR.pick||''; } arUI(); } arRender(); return; }
+  if(AR.ph==='out'){ AR.d+=RM?10:dt; if(AR.d>=AR.an.dur){ AR.d=AR.an.dur; AR.ph='verdict'; if(AR.res[AR.si]==null){ AR.res[AR.si]=AR.o&&AR.o.v==='ok'?'ok':'no'; AR.ch[AR.si]=AR.pick||'';
+      if(S.res.cj==null){ S.ar1=S.ar1||{res:[null,null],ch:[null,null]}; if(S.ar1.res[AR.si]==null){ S.ar1.res[AR.si]=AR.res[AR.si]; S.ar1.ch[AR.si]=AR.ch[AR.si]; } } } arUI(); } arRender(); return; }
 }
 function arPick(k){ AR.cam=null; var A=ARS[AR.si], o=k==null?A.none:A.opts.filter(function(x){ return x.k===k; })[0]; AR.pick=k; arBuild(o); AR.d=A.tF; AR.ph='out'; arUI(); arRender(); }
 /* constat 7 : les choix se voient, grisés, pendant l'action ; ils s'allument à l'arrêt */
@@ -1778,12 +1784,13 @@ function arUI(){
     ctl.innerHTML=arChx(true); }
   else if(p==='out'){ q.innerHTML=Qh(AR.pick?'Tu y vas…':'Trop tard&nbsp;!','La suite de l’action.'); ctl.innerHTML='<button class="pri" type="button" disabled>Regarde la suite…</button>'; }
   else if(p==='verdict'){ var o=AR.o, ok=o.v==='ok', lab=AR.pick?A.opts.filter(function(x){ return x.k===AR.pick; })[0].t:'Pas de choix';
-    q.innerHTML=Qh(ok?'Bonne réponse&nbsp;!':'Mauvaise réponse.','Ton choix&nbsp;: '+lab+'.');
+    q.innerHTML=Qh(A.title,'Ton choix&nbsp;: '+lab+'.');   /* le verdict est dans la fenêtre, pas deux fois (constat 6) */
     var good=A.opts.filter(function(x){ return x.v==='ok'; })[0];
     ov.innerHTML='<div class="ovv"><p class="'+(ok?'ok':'no')+'"><i>'+(ok?'✓':'✗')+'</i><span><b>'+(ok?'Bonne réponse.':'Mauvaise réponse.')+'</b> '+o.fb+'</span></p>'+(ok?'':'<p class="ok"><i>✓</i><span><b>Il fallait&nbsp;:</b> '+good.t.toLowerCase()+(good.ex||'')+'.</span></p>')+'</div>';
     fb.innerHTML='<div class="les"><p class="k">À retenir</p><p>'+A.lesson+'</p></div>';
     if(AR.si===0) ctl.innerHTML='<div class="row"><button class="sec" type="button" data-act="arredo">'+IC.redo+'Rejouer</button><button class="pri" type="button" data-act="arnext">Situation 2</button></div>';
-    else { var both=AR.res[0]==='ok'&&AR.res[1]==='ok'; if(S.res.cj==null){ S.res.cj=both?'ok':'near'; AR.xpNow=both; noter('cj',{choix:[AR.ch[0],AR.ch[1]]},both); }
+    else { var a1=S.ar1||{res:AR.res,ch:AR.ch}, r0=a1.res[0]!=null?a1.res[0]:AR.res[0], r1=a1.res[1]!=null?a1.res[1]:AR.res[1];
+      var both=r0==='ok'&&r1==='ok'; if(S.res.cj==null){ S.res.cj=both?'ok':'near'; AR.xpNow=both; noter('cj',{choix:[a1.ch[0]!=null?a1.ch[0]:AR.ch[0],a1.ch[1]!=null?a1.ch[1]:AR.ch[1]]},both); }
       if(AR.xpNow&&gagne('cj')) q.insertAdjacentHTML('beforeend','<p class="xp">★ +15 XP</p>');
       ctl.innerHTML='<div class="row"><button class="sec" type="button" data-act="arredo">'+IC.redo+'Rejouer</button><button class="pri" type="button" data-act="next">Suivant</button></div>'; } }
 }
@@ -1904,7 +1911,7 @@ function vObj(){
   var P=POSTS[S.post], R=rdv(), first=R[0];
   var h=top('Mon objectif')+'<main class="scr intro"><div>'+progM1('obj')+'</div>'+
     '<p class="k rose">Pour ton prochain match</p><h1 class="h1">Ton objectif</h1>'+
-    '<div class="obj"><p class="k">'+P.name+' · Mission 1 · Défendre</p><b>'+OBJ[S.post]+'</b><p>Un seul comportement, à faire le plus souvent possible.</p></div>';
+    '<div class="obj"><p class="k">'+P.name+' · Mission 1 · Défendre</p><b>'+OBJ[S.post]+'</b><p>Une seule chose à faire, le plus souvent possible.</p></div>';
   if(first) h+='<div class="when">'+IC.cal+'<div><b>Prochain rendez-vous&nbsp;: '+dFr(first[0])+'</b><span>'+first[1]+(R[1]?' · puis '+dFr(R[1][0])+' ('+R[1][1].toLowerCase()+')':'')+'</span></div></div>';
   h+='<p class="job">Il reste sur ton Accueil jusqu’à la mission 2, '+dFr(CFG.suivante)+'. Ce jour-là, on te demandera si tu l’as tenu.</p></main>'+
     '<div class="cta"><button class="pri" type="button" data-act="objok">C’est mon objectif&nbsp;!</button></div>';
@@ -2009,7 +2016,7 @@ document.addEventListener('click',function(ev){
   else if(k==='gstop'){ G.mode='done'; gUI(); }
   else if(k==='gagain') gStart();
   else if(k==='objok'){ if(!S.res.obj){ S.res.obj=true; noter('obj',true,true); } go('end'); }
-  else if(k==='again'){ S.round++; S.res={}; S.ord={}; startM1(); }
+  else if(k==='again'){ S.round++; S.res={}; S.ord={}; S.cj1=null; S.ar1=null; startM1(); }
   else if(k==='quit') fermer();
   else if(k==='toast') toast(a.dataset.m);
   else if(k==='back'){
@@ -2036,6 +2043,7 @@ var DATE=/^\d{4}-\d{2}-\d{2}$/;
 function initDe(d){
   var p=nomOk(d.prenom); if(p) PRENOM=p;
   ['ouverture','suivante','rdv','auj'].forEach(function(k){ if(typeof d[k]==='string'&&(d[k]===''||DATE.test(d[k]))) CFG[k]=d[k]; });
+  if(typeof d.avantSuivante==='boolean') CFG.avantSuivante=d.avantSuivante;
   if(Array.isArray(d.mes)){ MES={}; d.mes.forEach(function(x){ if(x&&POSTS[x.poste]) MES[cle(x)]=x.avis; }); }
   if(!ENFANT){ render(); return; }
   var po=String(d.poste||''); if(!POSTS[po]){ S.scr='nopost'; render(); return; }

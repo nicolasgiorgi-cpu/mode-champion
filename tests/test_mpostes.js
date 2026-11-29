@@ -12,7 +12,7 @@ const page = fs.readFileSync(__dirname + '/../missions-postes/index.html', 'utf8
 assert.ok(page.indexOf("var ORDER=['pil','tal','l3','m9','o10','ctr','ail','arr'];") >= 0, 'même ordre que la page');
 MP.POSTES.forEach(p => assert.ok(page.indexOf("POSTS." + p.id + "={ name:'" + p.nom.replace("'", '’') + "'") >= 0 && page.indexOf("col:'" + p.col + "'") >= 0, 'nom et couleur de ' + p.id));
 // aucun prénom d'enfant dans la page (dépôt public) : celui de l'appli, sinon « Champion »
-assert.ok(!/Marcel/.test(page), 'pas de prénom écrit en dur');
+assert.ok(/var PRENOM = nomOk\(QS\.prenom\)\|\|'Champion';/.test(page), 'le prénom vient de l\'appli, sinon « Champion »');
 assert.ok(/var PRENOM = nomOk\(QS\.prenom\)\|\|'Champion';/.test(page));
 
 // l'adresse : le mode éduc, la version, une situation précise si on veut (vérifiée)
@@ -100,11 +100,15 @@ assert.strictEqual(st.poste, null); assert.strictEqual(st.commencee, false);
 st = MP.etatEnfant({ postesMission: { principal: 'ctr', autres: [] }, missionsPoste: [] }, M1, []);
 assert.deepStrictEqual(J(st), { mission: { id: 'm1' }, poste: 'ctr', etapes: {}, faite: false, commencee: false, xp: 0 });
 const me = { postesMission: { principal: 'ctr', autres: ['ail'] }, missionsPoste: [
-  { mission: 'm1', poste: 'ail', etapes: { place: { ok: true }, objectif: { ok: true } }, xp: 30, faite: true },
   { mission: 'm1', poste: 'ctr', etapes: { place: { valeur: 'near', ok: false }, cj: { ok: true } }, xp: 15, faite: false }] };
 st = MP.etatEnfant(me, M1, [{ mission: 'm1', poste: 'ctr', etape: 'choix', ok: true }, { mission: 'm1', poste: 'ctr', etape: 'place', ok: true }, { mission: 'm1', poste: 'ail', etape: 'geste', ok: true }]);
 assert.deepStrictEqual(J(st.etapes), { place: false, cj: true, choix: true }, 'le serveur d\'abord, puis la file ; un autre poste ne compte pas');
 assert.strictEqual(st.commencee, true); assert.strictEqual(st.faite, false); assert.strictEqual(st.xp, 15);
+// une mission commencée reste à son poste, même si le poste principal a changé depuis (comme le serveur)
+st = MP.etatEnfant({ postesMission: { principal: 'ail' }, missionsPoste: [{ mission: 'm1', poste: 'pil', etapes: { place: { ok: true } }, xp: 15 }] }, M1, []);
+assert.strictEqual(st.poste, 'pil'); assert.strictEqual(st.commencee, true);
+st = MP.etatEnfant({ postesMission: { principal: null } , missionsPoste: [] }, M1, [{ mission: 'm1', poste: 'tal', etape: 'place', ok: true }]);
+assert.strictEqual(st.poste, 'tal', 'commencée hors ligne : le poste de la file');
 st = MP.etatEnfant(me, M1, [{ mission: 'm1', poste: 'ctr', etape: 'objectif', ok: true }]);
 assert.strictEqual(st.faite, true, 'faite dès que l\'objectif est dans la file');
 st = MP.etatEnfant(me, null, []); assert.strictEqual(st.mission, null, 'pas de mission ouverte'); assert.strictEqual(st.commencee, false);
@@ -133,15 +137,16 @@ const JJ = [
   { id: 'g', prenom: 'Anna', terrain: null }
 ];
 const S = J(MP.suivi(JJ, 'm1'));
-assert.deepStrictEqual(S.postes.map(p => p.poste.id), ['ctr', 'arr'], 'ordre du terrain');
+assert.deepStrictEqual(S.postes.map(p => p.poste.id), ['ctr', 'ail', 'arr'], 'ordre du terrain');
 const ctr = S.postes[0];
 assert.deepStrictEqual(ctr.faites.map(x => x.prenom), ['Zoé']);
 assert.deepStrictEqual(ctr.commencees.map(x => [x.prenom, x.n]), [['Adam', 2]]);
-assert.deepStrictEqual(ctr.pas.map(x => x.prenom), ['Léo'], 'faite à un autre poste : pas commencée à son poste d\'aujourd\'hui');
+assert.deepStrictEqual(ctr.pas.map(x => x.prenom), []);
+assert.deepStrictEqual(S.postes[1].faites.map(x => x.prenom), ['Léo'], 'faite à un autre poste : comptée au poste où elle a été faite');
 assert.deepStrictEqual(ctr.rate, { etape: 'cj', nom: 'Caméra joueur', n: 2 });
 assert.strictEqual(ctr.choixArr, null);
-assert.deepStrictEqual(S.postes[1].choixArr, [[{ choix: 'balle', nom: 'Sous le ballon', n: 2 }], [{ choix: 'exter', nom: 'Côté extérieur', n: 1 }, { choix: 'inter', nom: 'Côté intérieur', n: 1 }]]);
+assert.deepStrictEqual(S.postes[2].choixArr, [[{ choix: 'balle', nom: 'Sous le ballon', n: 2 }], [{ choix: 'exter', nom: 'Côté extérieur', n: 1 }, { choix: 'inter', nom: 'Côté intérieur', n: 1 }]]);
 assert.deepStrictEqual(S.sansPoste.map(x => x.prenom), ['Anna', 'Lou'], 'sans poste, par prénom');
-assert.deepStrictEqual(S.total, { n: 5, faites: 1, commencees: 3 });
+assert.deepStrictEqual(S.total, { n: 5, faites: 2, commencees: 3 });
 assert.deepStrictEqual(J(MP.suivi([], 'm1')), { postes: [], sansPoste: [], total: { n: 0, faites: 0, commencees: 0 } });
 console.log('OK test_mpostes');

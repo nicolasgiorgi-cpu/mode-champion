@@ -170,7 +170,7 @@ var Core = (function () {
     // de l'épisode (0) ; un avis par éduc, poste, situation et variante (le dernier envoyé remplace le précédent)
     retoursMissions: [['id', 's'], ['episode', 's'], ['poste', 's'], ['situation', 'n'], ['variante', 'b'], ['avis', 's'], ['texte', 's'],
       ['parQui', 's'], ['parNom', 's'], ['date', 's'], ['cree', 's'], ['maj', 's']],
-    // (v94) missions de poste des enfants : une ligne par enfant, mission et poste ; etapes = { place: { valeur, ok, le }, cj, choix,
+    // (v94) missions de poste des enfants : une ligne par enfant et par mission (au poste où elle a commencé) ; etapes = { place: { valeur, ok, le }, cj, choix,
     // geste, objectif } (la première valeur de chaque étape, jamais remplacée) ; xp gardés (15 par étape réussie, 75 au plus) ;
     // faite = objectif accepté
     missionsPoste: [['id', 's'], ['joueurId', 's'], ['mission', 's'], ['poste', 's'], ['etapes', 'j'], ['xp', 'n'], ['faite', 'b'], ['date', 's'],
@@ -1951,7 +1951,8 @@ var Core = (function () {
   };
 
   // ---------------------------------------------------------
-  // (v94) Missions de poste des enfants : la mission 1 « Défendre » (les éducs la suivent par la fiche du groupe : group). L'enfant la joue à son poste principal (le 1er de ses
+  // (v94) Missions de poste des enfants : la mission 1 « Défendre » (les éducs la suivent par la fiche du groupe : group).
+  // Une ligne par enfant et par mission : commencée, elle reste au poste où elle a commencé, même si sa fiche change. L'enfant la joue à son poste principal (le 1er de ses
   // postes préférés, sinon le 1er de ses postes) ; la page envoie chaque étape au premier passage. Le serveur garde la première
   // valeur de chaque étape, recalcule si elle est réussie, et compte 15 XP par étape réussie (Place-toi, Caméra joueur,
   // Le choix), 15 pour le geste, 15 pour l'objectif : 75 au plus, jamais recalculés ensuite. Les dates d'ouverture sont
@@ -1996,14 +1997,21 @@ var Core = (function () {
     auth: ['p'],
     run: function (req, ctx) {
       var me = ctx.auth.row, mi = String(req.mission || ''), po = String(req.poste || ''), et = String(req.etape || '');
-      if (MPE_MISSIONS.indexOf(mi) < 0 || MPE_ETAPES.indexOf(et) < 0) fail('invalide', 'Mission introuvable.');
-      var pm = postesMission(ctx.db, me.id);
-      if (!pm.principal) fail('invalide', 'Demande ton poste à ton éduc.');
-      if (po !== pm.principal) fail('invalide', 'Ce n\'est pas ton poste pour cette mission.');
-      var e = etapeMP(et, req.valeur, po);
-      if (!e) fail('invalide', 'Étape invalide.');
+      // refus propres à cette action : code 'etape' (l'appli jette l'étape) ; toute autre erreur (réseau, serveur d'avant la v94
+      // qui répond « Action inconnue ») la garde sur l'appareil pour plus tard
+      if (MPE_MISSIONS.indexOf(mi) < 0 || MPE_ETAPES.indexOf(et) < 0) fail('etape', 'Mission introuvable.');
+      // une mission commencée reste à son poste (une ligne par enfant et par mission : 75 XP au plus, une seule fois) ;
+      // pas encore commencée : son poste principal d'aujourd'hui
       var now = isoNow(ctx.now), row = null;
-      ctx.db.rows('missionsPoste').forEach(function (x) { if (x.joueurId === me.id && x.mission === mi && x.poste === po) row = x; });
+      ctx.db.rows('missionsPoste').forEach(function (x) { if (x.joueurId === me.id && x.mission === mi) row = x; });
+      if (row) { if (po !== row.poste) fail('etape', 'Ce n\'est pas ton poste pour cette mission.'); }
+      else {
+        var pm = postesMission(ctx.db, me.id);
+        if (!pm.principal) fail('etape', 'Demande ton poste à ton éduc.');
+        if (po !== pm.principal) fail('etape', 'Ce n\'est pas ton poste pour cette mission.');
+      }
+      var e = etapeMP(et, req.valeur, po);
+      if (!e) fail('etape', 'Étape invalide.');
       if (!row) {
         var etapes0 = {}; etapes0[et] = { valeur: e.valeur, ok: e.ok, le: now };
         ctx.db.insert('missionsPoste', { id: genId(ctx.env), joueurId: me.id, mission: mi, poste: po, etapes: etapes0, xp: xpMP(etapes0), faite: et === 'objectif',

@@ -39,12 +39,12 @@ assert.deepStrictEqual(dossier(zoe).postesMission, { principal: null, autres: []
 
 // enfant sans poste : refusé, avec un message pour lui
 r = etape(zoe, 'ctr', 'place', 'ok');
-assert.strictEqual(r.error, 'invalide'); assert.ok(/Demande ton poste/.test(r.message), r.message);
+assert.strictEqual(r.error, 'etape'); assert.ok(/Demande ton poste/.test(r.message), r.message);
 // un poste qui n'est pas son principal : refusé (même un de ses autres postes)
 r = etape(tom, 'ail', 'place', 'ok');
-assert.strictEqual(r.error, 'invalide'); assert.ok(/pas ton poste/.test(r.message), r.message);
+assert.strictEqual(r.error, 'etape'); assert.ok(/pas ton poste/.test(r.message), r.message);
 // entrées vérifiées
-const bad = (k, po, et, v, m) => { const x = etape(k, po, et, v); assert.strictEqual(x.error, 'invalide', m + ' ' + JSON.stringify(x)); };
+const bad = (k, po, et, v, m) => { const x = etape(k, po, et, v); assert.strictEqual(x.error, 'etape', m + ' ' + JSON.stringify(x)); };
 bad(tom, 'ctr', 'place', 'super', 'résultat inconnu');
 bad(tom, 'ctr', 'saut', 'ok', 'étape inconnue');
 bad(tom, 'ctr', 'geste', 'oui', 'geste : seulement true');
@@ -52,7 +52,7 @@ bad(tom, 'ctr', 'cj', { depart: 'pile', regard: 'genoux' }, 'regard inconnu');
 bad(tom, 'ctr', 'cj', { choix: ['balle', 'inter'] }, 'les choix de l\'arrière ne valent pas pour un centre');
 bad(tom, 'ctr', 'choix', { rep: 'e', res: 'ok' }, 'réponse hors a-d');
 r = g.call({ action: 'etapeMissionPoste', token: tom.tok, mission: 'm9', poste: 'ctr', etape: 'place', valeur: 'ok' });
-assert.strictEqual(r.error, 'invalide', 'mission inconnue');
+assert.strictEqual(r.error, 'etape', 'mission inconnue');
 assert.deepStrictEqual(dossier(tom).missionsPoste, [], 'rien d\'écrit par les refus');
 
 // un parent, un éduc : pas d'écriture (seul l'enfant joue sa mission)
@@ -62,7 +62,7 @@ r = g.call({ action: 'etapeMissionPoste', token: nico, mission: 'm1', poste: 'ct
 assert.ok(r.error, 'éduc refusé ' + JSON.stringify(r));
 // un autre enfant ne peut pas écrire pour Tom : le jeton dit qui joue, un joueurId envoyé ne sert à rien
 r = g.call({ action: 'etapeMissionPoste', token: lou.tok, joueurId: tom.id, mission: 'm1', poste: 'ctr', etape: 'place', valeur: 'ok' });
-assert.strictEqual(r.error, 'invalide', 'le poste de Lou n\'est pas centre');
+assert.strictEqual(r.error, 'etape', 'le poste de Lou n\'est pas centre');
 assert.deepStrictEqual(dossier(tom).missionsPoste, []);
 
 // Tom joue : Place-toi « presque » (pas d'XP), la caméra joueur réussie (le ok de la page n'est pas lu)
@@ -94,7 +94,7 @@ assert.strictEqual(L.compute(avec).xp - L.compute(sans).xp, 60, 'les 60 XP de la
 assert.strictEqual(L.compute(Object.assign({}, avec, { missionsPoste: [{ xp: 500 }] })).xp - L.compute(sans).xp, 75, 'plafond de 75 aussi côté site');
 
 // l'arrière : deux choix ; réussi = « le ballon, côté intérieur »
-r = etape(lou, 'arr', 'cj', { depart: 'pile', regard: 'hanches' }); assert.strictEqual(r.error, 'invalide', 'l\'arrière n\'a pas de départ ni de regard');
+r = etape(lou, 'arr', 'cj', { depart: 'pile', regard: 'hanches' }); assert.strictEqual(r.error, 'etape', 'l\'arrière n\'a pas de départ ni de regard');
 bad(lou, 'arr', 'cj', { choix: ['balle'] }, 'deux choix');
 bad(lou, 'arr', 'cj', { choix: ['balle', 'milieu'] }, 'choix inconnu');
 r = etape(lou, 'arr', 'cj', { choix: ['balle', 'exter'] });
@@ -124,8 +124,15 @@ assert.ok(r.joueurs.find(j => j.joueur.id === zoe.id).missionsPoste.length === 0
 vm.runInContext(fs.readFileSync(__dirname + '/../js/mpostes.js', 'utf8'), ctx, { filename: 'mpostes' });
 r.joueurs.forEach(j => assert.strictEqual(ctx.MC.mpostes.principalDe(j.terrain), dossier({ tok: { [tom.id]: tom.tok, [lou.id]: lou.tok, [zoe.id]: zoe.tok }[j.joueur.id] }).postesMission.principal, j.joueur.prenom));
 
-// un poste changé par les éducs après la mission : la ligne reste (ses XP aussi), la nouvelle mission se joue au nouveau poste
+// un poste changé par les éducs après le début de la mission : elle reste au poste où elle a commencé (une ligne par enfant et
+// par mission : 75 XP au plus, une seule fois) ; le nouveau poste principal sert à la mission suivante
 g.call({ action: 'setTerrain', token: nico, lignes: [{ joueurId: tom.id, postesOk: ['ailier', 'centre'], postesPref: ['ailier'] }] });
 r = dossier(tom); assert.strictEqual(r.postesMission.principal, 'ail'); assert.strictEqual(r.missionsPoste.length, 1);
-r = etape(tom, 'ail', 'place', 'ok'); assert.strictEqual(r.missionsPoste.length, 2, 'une ligne par poste');
+r = etape(tom, 'ail', 'place', 'ok'); assert.strictEqual(r.error, 'etape', 'pas une 2e mission 1 au nouveau poste');
+assert.strictEqual(dossier(tom).missionsPoste.length, 1);
+// commencée sans être finie, puis le poste change : on la finit au poste du début
+g.call({ action: 'setTerrain', token: nico, lignes: [{ joueurId: lou.id, postesOk: ['pilier'], postesPref: ['pilier'] }] });
+r = etape(lou, 'arr', 'geste', true); assert.ok(!r.error, 'la mission de Lou reste à l\'arrière');
+// un serveur qui ne connaît pas l'action (d'avant la v94) répond un autre code : l'appli garde l'étape
+assert.notStrictEqual(g.call({ action: 'actionQuiNExistePas', token: tom.tok }).error, 'etape');
 console.log('test_missions_poste : OK');

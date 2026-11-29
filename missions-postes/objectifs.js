@@ -1,6 +1,6 @@
 /* =========================================================
    Mode champion · M12 — MISSIONS DE POSTE : les objectifs de match (v94)
-   Un seul comportement par poste, à viser au prochain match, qui ne dépend que de l'enfant.
+   Une seule chose à faire par poste, à viser au prochain match, qui ne dépend que de l'enfant.
    Lu par la page de la mission (missions-postes/index.html, écran « Mon objectif ») et par l'appli
    (la carte « Mon objectif » de l'Accueil, le « Rappel au rassemblement » des éducs) : le même texte partout.
    Mission 1 « Défendre » : textes de la revue du 29/11/2026, décisions du propriétaire (3e ligne, 10 et centre réécrits ;

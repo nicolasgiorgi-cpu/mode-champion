@@ -1,4 +1,4 @@
-// (v94) Mission 1 « Défendre » : les textes de la page après la revue du 29/11 (constats acceptés et décisions de Nicolas).
+// (v94) Mission 1 « Défendre » : les textes de la page après la revue du 29/11 (constats acceptés et décisions du propriétaire).
 // Ce qui ne doit plus jamais revenir, ce qui doit y être, et les règles de la page (pas de filtre sur le bonhomme, aucun prénom).
 // Le jeu de bout en bout des 8 postes et la hauteur des écrans sont vérifiés dans le navigateur (tests/e2e_mission1.py).
 // Lancer : node tests/test_mission1_textes.js
@@ -10,7 +10,7 @@ const norm = t => t.replace(/&nbsp;/g, ' ').replace(/[  ]/g, ' ').replace(/[�
 const tout = norm(page + '\n' + objectifs);
 
 // ne plus jamais dire
-['épaule contre épaule', 'sous la taille', 'oreille collée', '2e rideau', 'Il ne lâche pas', 'Baisse-la à hauteur de sa taille', 'a fait semblant']
+['Un seul comportement', 'épaule contre épaule', 'sous la taille', 'oreille collée', '2e rideau', 'Il ne lâche pas', 'Baisse-la à hauteur de sa taille', 'a fait semblant']
   .forEach(t => assert.ok(tout.indexOf(norm(t)) < 0, 'à retirer : « ' + t + ' »'));
 assert.ok(!/Perce/.test(page + objectifs), '« Perce » (le mot du centre) : remplacé par « Droit »');
 assert.ok(!/['"]Perce['"]/.test(fs.readFileSync(__dirname + '/../js/postes-data.js', 'utf8')), '« Droit » à la place de « Perce », nom du pouvoir compris');
@@ -22,6 +22,8 @@ assert.ok(!/cjFake|CJ\.fake|P\.fake/.test(page), 'la feinte du 9 est retirée pa
  'À la même hauteur que ton 10, sur la même ligne', 'Touche JEU ! quand le ballon sort du ruck',
  // constats 1, 4, 19, 24, 29
  'les yeux sur ses hanches', 'Tes yeux restent sur ses hanches.', 'au-dessus des genoux', 'Au sol, tu le lâches et tu te relèves tout de suite.',
+ // constat 15 (relecture du 29/11)
+ 'Une seule chose à faire, le plus souvent possible.',
  'dis les mots tout haut', 'Fais de la place autour de toi.', 'pour que mes copains sachent que je le prends', 'Il lâche et se relève tout de suite',
  // constats 7, 9, 10 (arrière)
  'Avec le ballon, côté intérieur', 'Vers la touche, côté extérieur', 'du côté du ruck, pas de la touche', "S'il part vers l'extérieur, la touche l'arrête.",
@@ -41,9 +43,8 @@ assert.ok(/function closest\(sc,t\)/.test(page) && /function ligneVoix\(sc,t\)/.
 
 // aucun filtre sur le bonhomme ni sur ses ancêtres (bug de traînée de Safari) : aucun filtre dans la page
 assert.ok(!/feGaussianBlur|backdrop-filter|[\s{;]filter\s*:|filter=["']/.test(page), 'aucun filtre');
-// aucun prénom : celui de l'appli, sinon « Champion »
+// aucun prénom écrit en dur : celui de l'appli, sinon « Champion » (le parcours navigateur vérifie l'accroche)
 assert.ok(/var PRENOM = nomOk\(QS\.prenom\)\|\|'Champion';/.test(page));
-assert.ok(!/Marcel|Nicolas/.test(page + objectifs), 'pas de prénom écrit en dur');
 // la page ne parle à l'appli que par le même site, et n'écoute que la fenêtre qui la contient
 assert.ok(/postMessage\(m,location\.origin\)/.test(page) && /e\.origin!==location\.origin\|\|e\.source!==window\.parent/.test(page));
 // plus d'écran de maquette (Accueil B, mission 2 C, mission 3 D, côté éducs E) ni de réglages

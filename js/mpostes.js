@@ -118,14 +118,15 @@ MC.mpostes = (function () {
     (liste || []).forEach(function (x) { if (x && MISSIONS.indexOf(x.id) >= 0 && x.ouverture && x.ouverture <= maintenant) m = x; });
     return m;
   }
-  // où en est l'enfant : son poste (le principal seulement), ses étapes faites (serveur + celles en attente d'envoi)
-  // me : le dossier de l'enfant (postesMission, missionsPoste) ; file : ses étapes pas encore parties
+  // où en est l'enfant : son poste (celui où la mission a commencé, sinon son principal), ses étapes faites (serveur + celles
+  // en attente d'envoi). me : le dossier de l'enfant (postesMission, missionsPoste) ; file : ses étapes pas encore parties
   function etatEnfant(me, mission, file) {
-    var pm = me && me.postesMission, poste = pm && IDS.indexOf(pm.principal) >= 0 ? pm.principal : null;
+    var pm = me && me.postesMission, poste = pm && IDS.indexOf(pm.principal) >= 0 ? pm.principal : null, row = null;
+    if (mission) ((me && me.missionsPoste) || []).forEach(function (r) { if (r && r.mission === mission.id && IDS.indexOf(r.poste) >= 0) row = r; });
+    if (row) poste = row.poste;   // une mission commencée reste à son poste (comme le serveur)
+    else if (mission) { var f0 = (file || []).filter(function (x) { return x.mission === mission.id && IDS.indexOf(x.poste) >= 0; })[0]; if (f0) poste = f0.poste; }
     var o = { mission: mission || null, poste: poste, etapes: {}, faite: false, commencee: false, xp: 0 };
     if (!mission || !poste) return o;
-    var row = null;
-    ((me && me.missionsPoste) || []).forEach(function (r) { if (r && r.mission === mission.id && r.poste === poste) row = r; });
     if (row) {
       var et = row.etapes || {};
       ETAPES.forEach(function (k) { if (et[k]) o.etapes[k] = et[k].ok === true; });
@@ -157,11 +158,12 @@ MC.mpostes = (function () {
   function suivi(joueurs, missionId) {
     var par = {}, sans = [], tot = { n: 0, faites: 0, commencees: 0 };
     (joueurs || []).forEach(function (j) {
-      var po = principalDe(j.terrain);
+      // la mission commencée compte à son poste (une ligne par enfant et par mission) ; sinon son poste principal d'aujourd'hui
+      var row = null;
+      (j.missionsPoste || []).forEach(function (r) { if (r && r.mission === missionId && IDS.indexOf(r.poste) >= 0) row = r; });
+      var po = row ? row.poste : principalDe(j.terrain);
       if (!po) { sans.push({ id: j.id, prenom: j.prenom }); return; }
       var P = par[po] || (par[po] = { poste: poste(po), faites: [], commencees: [], pas: [], rates: {}, arr: [{}, {}] });
-      var row = null;
-      (j.missionsPoste || []).forEach(function (r) { if (r && r.mission === missionId && r.poste === po) row = r; });
       var et = (row && row.etapes) || {}, n = ETAPES.filter(function (k) { return et[k]; }).length, x = { id: j.id, prenom: j.prenom, n: n };
       tot.n++;
       if (row && (row.faite || et.objectif)) { P.faites.push(x); tot.faites++; } else if (n) { P.commencees.push(x); tot.commencees++; } else P.pas.push(x);
