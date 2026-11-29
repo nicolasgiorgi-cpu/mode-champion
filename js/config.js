@@ -39,6 +39,14 @@ MC.CONFIG = {
   // La liste reste dans Réglages (enfant) et Plus (parent).
   NOUVEAUTES_AUTO: { k: false, f: false, e: true },
 
+  // (v94) Les missions de poste des enfants, une par semaine : à quelle heure elle s'ouvre (heure de Paris), quand s'ouvre la
+  // suivante (la carte « Mon objectif » reste sur l'Accueil jusque-là) et le prochain rendez-vous où tenir son objectif.
+  // Avant « ouverture », rien n'est visible côté enfants ; la mission reste jouable après « suivante » (XP au premier passage).
+  // Pour repousser l'ouverture : changer la date ici (et augmenter ?v= dans index.html), pas besoin du serveur.
+  MISSIONS_POSTE: [
+    { id: 'm1', titre: 'Défendre', ouverture: '2026-12-05T12:00', suivante: '2026-12-12T12:00', rdv: '2026-12-09' }
+  ],
+
   // Une ligue avec moins de joueurs que ça est fusionnée avec la ligue voisine.
   LIGUE_MIN: 5,
 

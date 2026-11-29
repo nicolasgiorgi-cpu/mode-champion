@@ -491,7 +491,7 @@ MC.app = (function () {
   // les séances et bilans guidés (rien à perdre en cours de saisie).
   var refreshers = [];
   function onRefresh(fn) { refreshers.push(fn); }
-  var NOPULL = /^\/(connexion|premiere|oubli|qui|adultes|adultes\/code|go\/[^/]+|tente\/[^/]+|bilan|bilan\/go|noter|echauffement|calme|guide|aide|reglages|bienvenue|bravo|mission\/bravo|mission\/quiz|mission\/copains|parent\/bienvenue|parent\/plus|notifs\/reglages|parent\/notifs\/reglages|educ\/(notifs\/reglages|bienvenue|evt-nouveau|missions\/nouvelle|missions\/postes|encourager\/[^/]+|ajouter|compo\/[^/]+|avis\/[^/]+|terrain|skills\/journee|evt\/[^/]+\/presents|spond|reglages|outils|familles|educs))$/;
+  var NOPULL = /^\/(mission-poste|connexion|premiere|oubli|qui|adultes|adultes\/code|go\/[^/]+|tente\/[^/]+|bilan|bilan\/go|noter|echauffement|calme|guide|aide|reglages|bienvenue|bravo|mission\/bravo|mission\/quiz|mission\/copains|parent\/bienvenue|parent\/plus|notifs\/reglages|parent\/notifs\/reglages|educ\/(notifs\/reglages|bienvenue|evt-nouveau|missions\/nouvelle|missions\/postes|encourager\/[^/]+|ajouter|compo\/[^/]+|avis\/[^/]+|terrain|skills\/journee|evt\/[^/]+\/presents|spond|reglages|outils|familles|educs))$/;
   function pullable() {
     if (!current || !current.route || !painted) return false;
     var o = current.route.opts;
@@ -928,7 +928,7 @@ MC.app = (function () {
   // les écrans qui gardent des choix en mémoire avant de les envoyer (fiche terrain, confirmations, niveaux…) le disent ici
   var ATTENTES = [];
   function enAttente(fn) { if (typeof fn === 'function') ATTENTES.push(fn); }
-  var MAJ_PAS = /^\/(go\/[^/]+|bilan\/go|echauffement|calme|noter|mission\/quiz|educ\/skills\/(evaluer|journee)|connexion|adultes|adultes\/code|qui|oubli|premiere|defi\/[^/]+)$/;
+  var MAJ_PAS = /^\/(mission-poste|go\/[^/]+|bilan\/go|echauffement|calme|noter|mission\/quiz|educ\/skills\/(evaluer|journee)|connexion|adultes|adultes\/code|qui|oubli|premiere|defi\/[^/]+)$/;
   function versionIci() { var l = document.querySelector('link[href*="style.css"]'), m = l && /[?&]v=(\d+)/.exec(l.getAttribute('href') || ''); return m ? Number(m[1]) : 0; }
   function majCalme() {
     if (document.hidden || document.querySelector('.modal, .bk') || document.body.classList.contains('np-open')) return false;

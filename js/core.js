@@ -167,6 +167,11 @@ var Core = (function () {
     // de l'épisode (0) ; un avis par éduc, poste, situation et variante (le dernier envoyé remplace le précédent)
     retoursMissions: [['id', 's'], ['episode', 's'], ['poste', 's'], ['situation', 'n'], ['variante', 'b'], ['avis', 's'], ['texte', 's'],
       ['parQui', 's'], ['parNom', 's'], ['date', 's'], ['cree', 's'], ['maj', 's']],
+    // (v94) missions de poste des enfants : une ligne par enfant, mission et poste ; etapes = { place: { valeur, ok, le }, cj, choix,
+    // geste, objectif } (la première valeur de chaque étape, jamais remplacée) ; xp gardés (15 par étape réussie, 75 au plus) ;
+    // faite = objectif accepté
+    missionsPoste: [['id', 's'], ['joueurId', 's'], ['mission', 's'], ['poste', 's'], ['etapes', 'j'], ['xp', 'n'], ['faite', 'b'], ['date', 's'],
+      ['cree', 's'], ['maj', 's']],
     // (v34) alertes sur le téléphone : un appareil abonné pour un profil (role p, f ou e ; qui = son id), les sortes qu'il veut recevoir.
     // jeton = l'adresse Firebase Cloud Messaging de l'appareil (jamais renvoyée au site)
     push: [['id', 's'], ['role', 's'], ['qui', 's'], ['jeton', 's'], ['cats', 'j'], ['appareil', 's'], ['cree', 's'], ['vu', 's'], ['actif', 'b'], ['v', 's']]
@@ -388,7 +393,10 @@ var Core = (function () {
       bravos: bravosDe(db, joueur.id, !!(ctx.auth && ctx.auth.r === 'e')),
       defmissions: defsDe(db, joueur.id),
       demandes: where(db.rows('demandes'), 'joueurId', joueur.id).filter(function (x) { return x.statut !== 'retiree'; }).map(pubDemande),
-      defisEquipe: defisPleins(ctx)   // (v76) le badge d'équipe : les défis pleins
+      defisEquipe: defisPleins(ctx),   // (v76) le badge d'équipe : les défis pleins
+      // (v94) missions de poste : ses postes en identifiants courts (rien d'autre de la fiche terrain) et ses missions
+      postesMission: postesMission(db, joueur.id),
+      missionsPoste: where(db.rows('missionsPoste'), 'joueurId', joueur.id).map(pubMissionPoste)
     };
   }
 
@@ -1162,6 +1170,7 @@ var Core = (function () {
       var etoiles = db.rows('etoiles').filter(function (e) { return !e.retiree; }), encs = db.rows('encouragements').filter(function (x) { return !x.retire; });
       var dems = db.rows('demandes').filter(function (x) { return x.statut !== 'retiree'; });
       var bravos = db.rows('bravos').filter(function (x) { return !x.retire; });
+      var mps = db.rows('missionsPoste');
       var dp = defisPleins(ctx);   // (relecture v76) le badge d'équipe dès le premier affichage d'une fiche
       var joueurs = db.rows('joueurs').map(function (j) {
         return {
@@ -1176,6 +1185,7 @@ var Core = (function () {
           encouragements: where(encs, 'joueurId', j.id).map(pubEnc),
           bravos: where(bravos, 'joueurId', j.id).map(function (x) { return pubBravo(x, true); }),
           demandes: where(dems, 'joueurId', j.id).map(pubDemande),
+          missionsPoste: where(mps, 'joueurId', j.id).map(pubMissionPoste),   // (v94) pour que les XP de la fiche soient les mêmes que chez l'enfant
           defisEquipe: dp
         };
       });
@@ -1900,7 +1910,7 @@ var Core = (function () {
   // avis sur une situation (1 à 4) ou sur la fin de l'épisode (0) : « C'est juste » ou « À revoir », avec un mot (obligatoire
   // pour « À revoir »). Un avis par éduc, poste, situation et variante : le renvoyer le remplace. Tous les éducs lisent tout.
   // ---------------------------------------------------------
-  var MP_EPISODES = ['ep1'], MP_POSTES = ['pil', 'tal', 'l3', 'm9', 'o10', 'ctr', 'ail', 'arr'], MP_AVIS = ['juste', 'revoir'], MP_TEXTE = 600;
+  var MP_EPISODES = ['ep1', 'm1'], MP_POSTES = ['pil', 'tal', 'l3', 'm9', 'o10', 'ctr', 'ail', 'arr'], MP_AVIS = ['juste', 'revoir'], MP_TEXTE = 600;
   function pubRetourMP(x, me) {
     return { id: x.id, episode: x.episode, poste: x.poste, situation: Number(x.situation) || 0, variante: !!x.variante, avis: x.avis, texte: x.texte || '',
       parQui: x.parQui, parNom: x.parNom || '', date: x.date || '', maj: x.maj || x.cree || '', moi: x.parQui === me };
@@ -1934,6 +1944,86 @@ var Core = (function () {
       var me = ctx.auth.row.id;
       return { retours: ctx.db.rows('retoursMissions').map(function (x) { return pubRetourMP(x, me); })
         .sort(function (a, b) { return a.maj < b.maj ? 1 : a.maj > b.maj ? -1 : 0; }) };
+    }
+  };
+
+  // ---------------------------------------------------------
+  // (v94) Missions de poste des enfants : la mission 1 « Défendre ». L'enfant la joue à son poste principal (le 1er de ses
+  // postes préférés, sinon le 1er de ses postes) ; la page envoie chaque étape au premier passage. Le serveur garde la première
+  // valeur de chaque étape, recalcule si elle est réussie, et compte 15 XP par étape réussie (Place-toi, Caméra joueur,
+  // Le choix), 15 pour le geste, 15 pour l'objectif : 75 au plus, jamais recalculés ensuite. Les dates d'ouverture sont
+  // dans le site (MC.CONFIG.MISSIONS_POSTE) : le serveur ne les connaît pas.
+  // ---------------------------------------------------------
+  var MP_LONGS = { pilier: 'pil', talonneur: 'tal', 'troisieme-ligne': 'l3', 'demi-de-melee': 'm9', ouvreur: 'o10', centre: 'ctr', ailier: 'ail', arriere: 'arr' };
+  var MPE_MISSIONS = ['m1'], MPE_ETAPES = ['place', 'cj', 'choix', 'geste', 'objectif'], MPE_RES = ['ok', 'near', 'no'], MPE_XP = 15, MPE_MAX = 75;
+  var MPE_DEPART = ['pile', 'tard', 'late'], MPE_REGARD = ['', 'tete', 'ballon', 'hanches', 'pieds'], MPE_AR1 = ['', 'balle', 'rideau'], MPE_AR2 = ['', 'inter', 'exter', 'axe'];
+  function postesMission(db, joueurId) {
+    var t = pubTerrain(find(db.rows('terrain'), joueurId)), ok = t ? t.postesOk : [], pref = t && t.postesPref && t.postesPref.length ? t.postesPref : ok.slice(0, 1);
+    function courts(l) { var o = []; l.forEach(function (p) { var c = MP_LONGS[p]; if (c && o.indexOf(c) < 0) o.push(c); }); return o; }
+    var tous = courts(pref.concat(ok)), principal = courts(pref)[0] || tous[0] || null;
+    return { principal: principal, autres: tous.filter(function (x) { return x !== principal; }) };
+  }
+  function pubMissionPoste(r) {
+    return { mission: r.mission, poste: r.poste, etapes: r.etapes && typeof r.etapes === 'object' ? r.etapes : {}, xp: Number(r.xp) || 0, faite: !!r.faite, date: r.date || '' };
+  }
+  // la valeur d'une étape, vérifiée et recopiée ; renvoie { valeur, ok } (ok recalculé ici, jamais celui de la page)
+  function etapeMP(etape, v, poste) {
+    if (etape === 'place') { if (MPE_RES.indexOf(v) < 0) return null; return { valeur: v, ok: v === 'ok' }; }
+    if (etape === 'geste' || etape === 'objectif') return v === true ? { valeur: true, ok: true } : null;
+    if (!v || typeof v !== 'object') return null;
+    if (etape === 'choix') {
+      if (!/^[a-d]$/.test(String(v.rep)) || MPE_RES.indexOf(v.res) < 0) return null;
+      return { valeur: { rep: String(v.rep), res: v.res }, ok: v.res === 'ok' };
+    }
+    if (poste === 'arr') {   // l'arrière : ses deux décisions (ça tape, ça ouvre) ; '' = pas de choix à temps
+      var c = v.choix;
+      if (!Array.isArray(c) || c.length !== 2 || MPE_AR1.indexOf(c[0]) < 0 || MPE_AR2.indexOf(c[1]) < 0) return null;
+      return { valeur: { choix: [c[0], c[1]] }, ok: c[0] === 'balle' && c[1] === 'inter' };
+    }
+    // « Jeu ! » pile, et les hanches quand il y a un porteur à plaquer ('' : pas d'arrêt sur image à ce poste)
+    if (MPE_DEPART.indexOf(v.depart) < 0 || MPE_REGARD.indexOf(v.regard) < 0) return null;
+    return { valeur: { depart: v.depart, regard: v.regard }, ok: v.depart === 'pile' && (v.regard === 'hanches' || v.regard === '') };
+  }
+  function xpMP(etapes) {
+    var xp = 0;
+    MPE_ETAPES.forEach(function (k) { if (etapes[k] && etapes[k].ok) xp += MPE_XP; });
+    return Math.min(MPE_MAX, xp);
+  }
+  A.etapeMissionPoste = {
+    auth: ['p'],
+    run: function (req, ctx) {
+      var me = ctx.auth.row, mi = String(req.mission || ''), po = String(req.poste || ''), et = String(req.etape || '');
+      if (MPE_MISSIONS.indexOf(mi) < 0 || MPE_ETAPES.indexOf(et) < 0) fail('invalide', 'Mission introuvable.');
+      var pm = postesMission(ctx.db, me.id);
+      if (!pm.principal) fail('invalide', 'Demande ton poste à ton éduc.');
+      if (po !== pm.principal) fail('invalide', 'Ce n\'est pas ton poste pour cette mission.');
+      var e = etapeMP(et, req.valeur, po);
+      if (!e) fail('invalide', 'Étape invalide.');
+      var now = isoNow(ctx.now), row = null;
+      ctx.db.rows('missionsPoste').forEach(function (x) { if (x.joueurId === me.id && x.mission === mi && x.poste === po) row = x; });
+      if (!row) {
+        var etapes0 = {}; etapes0[et] = { valeur: e.valeur, ok: e.ok, le: now };
+        ctx.db.insert('missionsPoste', { id: genId(ctx.env), joueurId: me.id, mission: mi, poste: po, etapes: etapes0, xp: xpMP(etapes0), faite: et === 'objectif',
+          date: isoDate(ctx.now), cree: now, maj: now });
+      } else {
+        var etapes = row.etapes && typeof row.etapes === 'object' ? JSON.parse(JSON.stringify(row.etapes)) : {};
+        if (!etapes[et]) {   // la première valeur reste : un rejeu ne change rien
+          etapes[et] = { valeur: e.valeur, ok: e.ok, le: now };
+          ctx.db.update('missionsPoste', row.id, { etapes: etapes, xp: Math.max(Number(row.xp) || 0, xpMP(etapes)), faite: !!row.faite || et === 'objectif', maj: now });
+        }
+      }
+      return dossier(ctx, find(ctx.db.rows('joueurs'), me.id) || me, true);
+    }
+  };
+  // les éducs : toutes les lignes, et pour chaque joueur actif son poste principal (ou aucun : « Sans poste »)
+  A.missionsPoste = {
+    auth: ['e'],
+    run: function (req, ctx) {
+      var actifs = ctx.db.rows('joueurs').filter(function (j) { return j.actif !== false; });
+      return {
+        joueurs: actifs.map(function (j) { return { id: j.id, prenom: j.prenom, couleur: j.couleur || '', poste: postesMission(ctx.db, j.id).principal }; }),
+        lignes: ctx.db.rows('missionsPoste').map(function (r) { var o = pubMissionPoste(r); o.joueurId = r.joueurId; o.maj = r.maj || r.cree || ''; return o; })
+      };
     }
   };
 
@@ -2956,7 +3046,8 @@ var Core = (function () {
     _prenomsVoisins: prenomsVoisins, _ressemble: ressemble, _nomsConnexion: nomsConnexion,
     importPostesDepuis: function (db, env, rows) { return importPostes({ db: db, env: env, now: env.now() }, rows); },
     syncSpondDepuis: function (db, env, data) { return syncSpond({ db: db, env: env, now: env.now() }, data || {}); },
-    veilleAlerte: veilleAlerte, _diffCompo: diffCompo, _motsEnfants: MOTS_ENFANTS, _epreuves: EPREUVES, _exploitBond: EXPLOIT_BOND, _ligueMin: LIGUE_MIN, _defisEquipe: DEFIS_EQUIPE
+    veilleAlerte: veilleAlerte, _diffCompo: diffCompo, _motsEnfants: MOTS_ENFANTS, _epreuves: EPREUVES, _exploitBond: EXPLOIT_BOND, _ligueMin: LIGUE_MIN, _defisEquipe: DEFIS_EQUIPE,
+    _etapeMP: etapeMP, _xpMP: xpMP, _postesMission: postesMission
   };
 })();
 

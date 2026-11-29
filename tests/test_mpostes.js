@@ -1,4 +1,4 @@
-// (v92) Missions de poste, épisode 1 (essai pour les éducs) : la partie sans écran (js/mpostes.js) — l'adresse de la page,
+// (v92, v94) Missions de poste : la partie sans écran (js/mpostes.js) — l'adresse de la page, pour l'enfant (v94) la mission du moment, son état et la file des étapes ;
 // la lecture des messages de la page (postMessage), mes avis, et les avis rangés par poste puis par situation.
 // Lancer : node tests/test_mpostes.js
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
@@ -66,4 +66,53 @@ assert.strictEqual(G[0].n, 5); assert.strictEqual(G[0].juste, 3); assert.strictE
 assert.strictEqual(MP.sitNom(4, true), 'Situation 4 · variante'); assert.strictEqual(MP.sitNom(0), 'Fin de l\'épisode'); assert.strictEqual(MP.sitNom(2, false), 'Situation 2');
 assert.deepStrictEqual(J(MP.compte(R.slice(0, 6))), { n: 6, revoir: 3 });
 assert.deepStrictEqual(J(MP.grouper(null)), []);
+
+// ---------- (v94) la mission de la semaine, côté enfant ----------
+const E = (o) => Object.assign({ mp: 'etape', mission: 'm1', poste: 'ctr' }, o);
+assert.deepStrictEqual(J(MP.lireEtape(E({ etape: 'place', valeur: 'near', ok: false }))), { mp: 'etape', mission: 'm1', poste: 'ctr', etape: 'place', valeur: 'near', ok: false });
+assert.deepStrictEqual(J(MP.lireEtape(E({ etape: 'cj', valeur: { depart: 'pile', regard: 'hanches', x: '<b>' }, ok: true })).valeur), { depart: 'pile', regard: 'hanches' }, 'recopiée champ par champ');
+assert.deepStrictEqual(J(MP.lireEtape(E({ poste: 'arr', etape: 'cj', valeur: { choix: ['balle', 'inter'] }, ok: true })).valeur), { choix: ['balle', 'inter'] });
+assert.strictEqual(MP.lireEtape(E({ poste: 'arr', etape: 'cj', valeur: { depart: 'pile', regard: '' } })), null, 'l\'arrière a ses deux choix');
+assert.strictEqual(MP.lireEtape(E({ etape: 'cj', valeur: { choix: ['balle', 'inter'] } })), null);
+assert.strictEqual(MP.lireEtape(E({ etape: 'geste', valeur: 'oui' })), null);
+assert.strictEqual(MP.lireEtape(E({ etape: 'saut', valeur: true })), null);
+assert.strictEqual(MP.lireEtape(E({ mission: 'm2', etape: 'geste', valeur: true })), null);
+assert.strictEqual(MP.lireEtape(E({ poste: 'gardien', etape: 'geste', valeur: true })), null);
+assert.strictEqual(MP.lireEtape(E({ etape: 'choix', valeur: { rep: 'z', res: 'ok' } })), null);
+assert.strictEqual(MP.lireEtape(E({ etape: 'objectif', valeur: true, ok: 'oui' })).ok, false, 'ok : seulement true');
+assert.strictEqual(MP.lireMessage(E({ etape: 'geste', valeur: true, ok: true })).etape, 'geste', 'lireMessage passe les étapes');
+
+// l'heure de Paris (hiver : UTC+1, été : UTC+2)
+assert.strictEqual(MP.heureParis(Date.UTC(2026, 11, 5, 11, 0)), '2026-12-05T12:00');
+assert.strictEqual(MP.heureParis(Date.UTC(2026, 11, 4, 23, 30)), '2026-12-05T00:30', 'minuit passé à Paris');
+assert.strictEqual(MP.heureParis(Date.UTC(2026, 6, 1, 10, 0)), '2026-07-01T12:00');
+// la mission du moment : rien avant l'ouverture, la dernière ouverte ensuite
+const LISTE = [{ id: 'm1', ouverture: '2026-12-05T12:00' }, { id: 'm2', ouverture: '2026-12-12T12:00' }];
+assert.strictEqual(MP.missionDuMoment(LISTE, '2026-12-05T11:59'), null);
+assert.strictEqual(MP.missionDuMoment(LISTE, '2026-12-05T12:00').id, 'm1');
+assert.strictEqual(MP.missionDuMoment(LISTE, '2026-12-20T08:00').id, 'm1', 'une mission inconnue de cette version est ignorée');
+assert.strictEqual(MP.missionDuMoment(null, '2027-01-01T00:00'), null);
+
+// l'état de l'enfant : son poste principal, ses étapes (serveur, puis la file de l'appareil)
+const M1 = { id: 'm1' };
+let st = MP.etatEnfant({ postesMission: { principal: null, autres: [] } }, M1, []);
+assert.strictEqual(st.poste, null); assert.strictEqual(st.commencee, false);
+st = MP.etatEnfant({ postesMission: { principal: 'ctr', autres: [] }, missionsPoste: [] }, M1, []);
+assert.deepStrictEqual(J(st), { mission: { id: 'm1' }, poste: 'ctr', etapes: {}, faite: false, commencee: false, xp: 0 });
+const me = { postesMission: { principal: 'ctr', autres: ['ail'] }, missionsPoste: [
+  { mission: 'm1', poste: 'ail', etapes: { place: { ok: true }, objectif: { ok: true } }, xp: 30, faite: true },
+  { mission: 'm1', poste: 'ctr', etapes: { place: { valeur: 'near', ok: false }, cj: { ok: true } }, xp: 15, faite: false }] };
+st = MP.etatEnfant(me, M1, [{ mission: 'm1', poste: 'ctr', etape: 'choix', ok: true }, { mission: 'm1', poste: 'ctr', etape: 'place', ok: true }, { mission: 'm1', poste: 'ail', etape: 'geste', ok: true }]);
+assert.deepStrictEqual(J(st.etapes), { place: false, cj: true, choix: true }, 'le serveur d\'abord, puis la file ; un autre poste ne compte pas');
+assert.strictEqual(st.commencee, true); assert.strictEqual(st.faite, false); assert.strictEqual(st.xp, 15);
+st = MP.etatEnfant(me, M1, [{ mission: 'm1', poste: 'ctr', etape: 'objectif', ok: true }]);
+assert.strictEqual(st.faite, true, 'faite dès que l\'objectif est dans la file');
+st = MP.etatEnfant(me, null, []); assert.strictEqual(st.mission, null, 'pas de mission ouverte'); assert.strictEqual(st.commencee, false);
+assert.strictEqual(MP.etatEnfant({ postesMission: { principal: 'gardien' } }, M1, []).poste, null);
+// la file : la première valeur d'une étape reste
+let f = MP.ajouterFile([], { mission: 'm1', poste: 'ctr', etape: 'place', valeur: 'near', ok: false });
+f = MP.ajouterFile(f, { mission: 'm1', poste: 'ctr', etape: 'place', valeur: 'ok', ok: true });
+f = MP.ajouterFile(f, { mission: 'm1', poste: 'ctr', etape: 'cj', valeur: { depart: 'pile', regard: '' }, ok: true });
+assert.strictEqual(f.length, 2); assert.strictEqual(f[0].valeur, 'near');
+assert.strictEqual(MP.adresseEnfant(94), 'missions-postes/index.html?enfant=1&v=94');
 console.log('OK test_mpostes');

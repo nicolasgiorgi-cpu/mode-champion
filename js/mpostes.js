@@ -1,9 +1,10 @@
 /* =========================================================
-   Mode champion · M12 — MISSIONS DE POSTE, épisode 1 (v92, 20/11/2026) : la partie sans écran
-   L'épisode lui-même est une page à part (missions-postes/index.html, reprise de la maquette validée par Nicolas) ;
-   pour l'instant c'est un essai pour les éducs : les enfants ne la voient pas encore.
-   Ici : les 8 postes de l'épisode, l'adresse de la page, la lecture des messages de la page (postMessage, même site),
-   et le rangement des avis des éducs par poste puis par situation (1 à 4, puis la fin de l'épisode = 0).
+   Mode champion · M12 — MISSIONS DE POSTE (v92 : essai éducs ; v94 : mission 1 « Défendre » pour les enfants) : la partie sans écran
+   La mission elle-même est une page à part (missions-postes/index.html, reprise de la maquette validée par le propriétaire).
+   Ici : les 8 postes, l'adresse de la page, la lecture des messages de la page (postMessage, même site), le rangement des
+   avis des éducs par poste puis par situation (1 à 4, puis la fin = 0), et pour les enfants (v94) : la mission ouverte
+   maintenant (MC.CONFIG.MISSIONS_POSTE, heure de Paris), l'état de l'enfant (son poste principal, ses étapes faites, sur le
+   serveur ou encore dans la file de l'appareil) et la file des étapes à envoyer (la première valeur de chaque étape reste).
    Fichier sans écran (testé seul : tests/test_mpostes.js) ; les écrans : js/v-mpostes.js.
    ========================================================= */
 window.MC = window.MC || {};
@@ -41,6 +42,7 @@ MC.mpostes = (function () {
   function lireMessage(d) {
     if (!d || typeof d !== 'object' || typeof d.mp !== 'string') return null;
     if (d.mp === 'pret' || d.mp === 'fermer') return { mp: d.mp };
+    if (d.mp === 'etape') return lireEtape(d);
     if (d.mp !== 'avis') return null;
     if (IDS.indexOf(d.poste) < 0 || !sitOk(d.situation)) return null;
     function txt(t, n) { return typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, n) : ''; }
@@ -76,6 +78,72 @@ MC.mpostes = (function () {
     return o;
   }
 
+  // ---------- (v94) la mission de la semaine, côté enfant ----------
+  // Les étapes et leurs valeurs (listes fermées, comme le serveur) : place 'ok'|'near'|'no' ; cj {depart, regard}, ou pour
+  // l'arrière {choix:[situation 1, situation 2]} ; choix {rep, res} ; geste et objectif true.
+  var MISSIONS = ['m1'], ETAPES = ['place', 'cj', 'choix', 'geste', 'objectif'], RES = ['ok', 'near', 'no'];
+  var DEPART = ['pile', 'tard', 'late'], REGARD = ['', 'tete', 'ballon', 'hanches', 'pieds'], AR1 = ['', 'balle', 'rideau'], AR2 = ['', 'inter', 'exter', 'axe'];
+  function valeurOk(etape, v, poste) {
+    if (etape === 'place') return RES.indexOf(v) >= 0;
+    if (etape === 'geste' || etape === 'objectif') return v === true;
+    if (!v || typeof v !== 'object') return false;
+    if (etape === 'choix') return /^[a-d]$/.test(String(v.rep)) && RES.indexOf(v.res) >= 0;
+    if (poste === 'arr') return Array.isArray(v.choix) && v.choix.length === 2 && AR1.indexOf(v.choix[0]) >= 0 && AR2.indexOf(v.choix[1]) >= 0;
+    return DEPART.indexOf(v.depart) >= 0 && REGARD.indexOf(v.regard) >= 0;
+  }
+  // une étape envoyée par la page : seulement ce qu'on connaît, recopié champ par champ
+  function lireEtape(d) {
+    if (!d || d.mp !== 'etape' || MISSIONS.indexOf(d.mission) < 0 || IDS.indexOf(d.poste) < 0 || ETAPES.indexOf(d.etape) < 0) return null;
+    if (!valeurOk(d.etape, d.valeur, d.poste)) return null;
+    var v = d.valeur;
+    if (d.etape === 'choix') v = { rep: String(v.rep), res: v.res };
+    else if (d.etape === 'cj') v = d.poste === 'arr' ? { choix: [v.choix[0], v.choix[1]] } : { depart: v.depart, regard: v.regard };
+    return { mp: 'etape', mission: d.mission, poste: d.poste, etape: d.etape, valeur: v, ok: d.ok === true };
+  }
+
+  // l'heure de Paris, « AAAA-MM-JJTHH:MM » (les dates d'ouverture de MC.CONFIG.MISSIONS_POSTE sont en heure de Paris)
+  function heureParis(ms) {
+    var d = new Date(ms == null ? Date.now() : ms);
+    try {
+      var p = {}; new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute;
+    } catch (e) { return d.toISOString().slice(0, 16); }
+  }
+  // la mission de poste ouverte maintenant (la dernière ouverte), ou null
+  function missionDuMoment(liste, maintenant) {
+    var m = null;
+    (liste || []).forEach(function (x) { if (x && MISSIONS.indexOf(x.id) >= 0 && x.ouverture && x.ouverture <= maintenant) m = x; });
+    return m;
+  }
+  // où en est l'enfant : son poste (le principal seulement), ses étapes faites (serveur + celles en attente d'envoi)
+  // me : le dossier de l'enfant (postesMission, missionsPoste) ; file : ses étapes pas encore parties
+  function etatEnfant(me, mission, file) {
+    var pm = me && me.postesMission, poste = pm && IDS.indexOf(pm.principal) >= 0 ? pm.principal : null;
+    var o = { mission: mission || null, poste: poste, etapes: {}, faite: false, commencee: false, xp: 0 };
+    if (!mission || !poste) return o;
+    var row = null;
+    ((me && me.missionsPoste) || []).forEach(function (r) { if (r && r.mission === mission.id && r.poste === poste) row = r; });
+    if (row) {
+      var et = row.etapes || {};
+      ETAPES.forEach(function (k) { if (et[k]) o.etapes[k] = et[k].ok === true; });
+      o.xp = Number(row.xp) || 0;
+    }
+    (file || []).forEach(function (x) { if (x.mission === mission.id && x.poste === poste && !(x.etape in o.etapes)) o.etapes[x.etape] = x.ok === true; });
+    o.commencee = Object.keys(o.etapes).length > 0;
+    o.faite = 'objectif' in o.etapes || !!(row && row.faite);
+    return o;
+  }
+  // la file des étapes à envoyer (par enfant) : la première valeur d'une étape reste, comme au serveur
+  function ajouterFile(file, e) {
+    file = (file || []).slice();
+    if (!file.some(function (x) { return x.mission === e.mission && x.poste === e.poste && x.etape === e.etape; })) file.push(e);
+    return file;
+  }
+  function adresseEnfant(v) { return PAGE + '?enfant=1' + (v ? '&v=' + v : ''); }
+
   return { POSTES: POSTES, IDS: IDS, PAGE: PAGE, poste: poste, cle: cle, sitNom: sitNom, adresse: adresse, lireMessage: lireMessage,
-    mesAvis: mesAvis, monAvis: monAvis, grouper: grouper, compte: compte };
+    mesAvis: mesAvis, monAvis: monAvis, grouper: grouper, compte: compte,
+    MISSIONS: MISSIONS, ETAPES: ETAPES, lireEtape: lireEtape, valeurOk: valeurOk, heureParis: heureParis, missionDuMoment: missionDuMoment,
+    etatEnfant: etatEnfant, ajouterFile: ajouterFile, adresseEnfant: adresseEnfant };
 })();

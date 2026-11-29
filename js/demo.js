@@ -182,6 +182,18 @@ MC.demo = (function () {
       db.insert('missions', { id: id(), joueurId: ids[m[0]], mission: 'jeu10', faite: true, date: d, source: 'appli', cree: d + 'T18:30:00.000Z', maj: d + 'T18:30:00.000Z',
         reponses: { postes: m[1], copains: m[2].map(function (n) { return ids[n]; }), copainsFait: true, quiz: null, quizTop: null, quizResume: '' } });
     });
+    // (v94) mission de poste 1 « Défendre » : quelques enfants l'ont faite ou commencée (Tom, le joueur de démo, pas encore)
+    [['Léo', 'l3', { place: 'ok', cj: { depart: 'pile', regard: 'hanches' }, choix: { rep: 'b', res: 'ok' }, geste: true, objectif: true }],
+      ['Arthur', 'arr', { place: 'ok', cj: { choix: ['balle', 'exter'] }, choix: { rep: 'a', res: 'ok' }, geste: true, objectif: true }],
+      ['Nina', 'm9', { place: 'near', cj: { depart: 'tard', regard: 'ballon' }, choix: { rep: 'c', res: 'no' } }],
+      ['Inès', 'ail', { place: 'ok' }]
+    ].forEach(function (m) {
+      var d = L.addDays(today, -ri(0, 2)), le = d + 'T17:10:00.000Z', etapes = {}, xp = 0;
+      Object.keys(m[2]).forEach(function (k) {
+        var e = Core._etapeMP(k, m[2][k], m[1]); etapes[k] = { valeur: e.valeur, ok: e.ok, le: le }; if (e.ok) xp += 15;
+      });
+      db.insert('missionsPoste', { id: id(), joueurId: ids[m[0]], mission: 'm1', poste: m[1], etapes: etapes, xp: Math.min(75, xp), faite: !!m[2].objectif, date: d, cree: le, maj: le });
+    });
     // les fiches, comme les verra l'appli
     var F = {};
     db.rows('joueurs').forEach(function (j) {

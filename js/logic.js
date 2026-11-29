@@ -381,6 +381,8 @@ MC.logic = (function () {
       if (m.reponses && m.reponses.xp !== undefined) xp += Number(m.reponses.xp) || 0;
       else xp += X.mission || 0;
     });
+    // (v94) missions de poste : les XP gardés sur la ligne par le serveur (15 par étape, 75 au plus, au premier passage)
+    (data.missionsPoste || []).forEach(function (m) { xp += Math.max(0, Math.min(75, Number(m.xp) || 0)); });
     // étoiles Skills validées par un éduc
     // (V1, 28/10) tant que les Skills ne sont pas ouverts aux enfants, leurs XP attendent : ils arriveront d'un coup à l'ouverture
     var nbEtoiles = (data.etoiles || []).length;

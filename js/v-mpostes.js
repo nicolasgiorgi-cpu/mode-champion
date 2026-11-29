@@ -1,6 +1,10 @@
 /* =========================================================
-   Mode champion · M12 — ÉDUCS : Missions de poste, épisode 1 (essai, v92, demande de Nicolas du 20/11/2026)
-   Les éducs voient l'épisode depuis Progrès › Missions et donnent leur avis ; les enfants ne le voient pas encore.
+   Mode champion · M12 — Missions de poste (v92 : essai éducs, demande du propriétaire du 20/11/2026 ; v94 : la mission 1
+   « Défendre » pour les enfants). Les éducs ouvrent la mission depuis Progrès › Missions et donnent leur avis.
+   - #/mission-poste (enfant, v94) : la même page en plein écran (?enfant=1). « pret » → l'appli répond « init » (son prénom,
+     son poste principal, ses étapes déjà faites : la page reprend à la première qui manque) ; « etape » → la file de
+     l'appareil (mc-mpfile:<joueur>), envoyée dans l'ordre (action etapeMissionPoste ; sans réseau, elle attend la prochaine
+     ouverture ou le retour du réseau), puis « etapeOk » ; « fermer » → l'Accueil.
    - Progrès › Missions : la section « Missions de poste » en haut (MC.mpSection) : l'entrée qui ouvre l'épisode, puis
      « Retours des éducs » (replié), rangés par poste puis par situation ; « Voir » rouvre l'épisode à cet endroit.
      Les avis ne retardent jamais l'écran : la copie gardée tout de suite, les avis frais redessinent l'écran en arrivant.
@@ -77,10 +81,10 @@ window.MC = window.MC || {};
     }).join('');
   }
   MC.mpSection = function (rd) {
-    var l = (rd && rd.retours) || [], c = MP.compte(l);
+    var l = avisM1(rd && rd.retours), c = MP.compte(l);
     var t2 = 'Éducs seulement' + (rd ? ' · ' + (c.n ? c.n + ' retour' + (c.n > 1 ? 's' : '') + (c.revoir ? ' · ' + c.revoir + ' à revoir' : '') : 'pas encore de retour') : '');
     return '<section class="sec" data-cible="mpostes"><h2 class="h2">Missions de poste</h2><ul class="list"><li><a class="li mrow" href="#/educ/missions/postes">' +
-      '<span class="mtag mpt">Essai</span><span class="grow"><span class="t1">Missions de poste · épisode 1 (essai)</span><span class="t2">' + t2 + '</span></span>' + icon('right', 16) + '</a></li></ul>' +
+      '<span class="mtag mpt">Essai</span><span class="grow"><span class="t1">Mission 1 · Défendre (essai)</span><span class="t2">' + t2 + '</span></span>' + icon('right', 16) + '</a></li></ul>' +
       (l.length ? '<details class="mpret"' + (OUV ? ' open' : '') + '><summary>Retours des éducs</summary><div class="mpgs">' + liste(l) + '</div></details>' : '') +
       '</section>';
   };
@@ -99,22 +103,24 @@ window.MC = window.MC || {};
     clearTimeout(tmKo); montrerKo(false);
     tmKo = setTimeout(function () { if (cadre()) montrerKo(true); }, ATTENTE);
   }
-  function ouvrir(src) {
+  // mode : 'educ' (l'essai des éducs) ou 'enfant' (la mission de l'enfant connecté) ; retour : l'écran où « Retour » ramène
+  function ouvrir(src, mode, retour) {
     var w = enveloppe();
+    if (w && w.getAttribute('data-mode') !== mode) { retirer(); w = null; }
     if (!w) {
       w = document.createElement('div');
-      w.id = 'mpwrap'; w.className = 'mpwrap';
+      w.id = 'mpwrap'; w.className = 'mpwrap'; w.setAttribute('data-mode', mode); w.setAttribute('data-retour', retour);
       // l'adresse dès la création (sinon une page vide se charge d'abord et passerait pour un échec)
-      w.innerHTML = '<iframe id="mpframe" class="mpframe" data-src="' + esc(src) + '" src="' + esc(src) + '" title="Missions de poste · épisode 1 (essai)"></iframe>' +
-        '<div class="mpko" id="mpko" role="alert" hidden><b>L\'épisode ne s\'ouvre pas</b><p>Vérifiez le réseau, puis réessayez.</p>' +
+      w.innerHTML = '<iframe id="mpframe" class="mpframe" data-src="' + esc(src) + '" src="' + esc(src) + '" title="' + (mode === 'enfant' ? 'Ma mission de poste' : 'Missions de poste (essai)') + '"></iframe>' +
+        '<div class="mpko" id="mpko" role="alert" hidden><b>' + (mode === 'enfant' ? 'La mission ne s\'ouvre pas' : 'La mission ne s\'ouvre pas') + '</b><p>' + (mode === 'enfant' ? 'Vérifie le Wi-Fi ou la 4G, puis réessaie.' : 'Vérifiez le réseau, puis réessayez.') + '</p>' +
         '<div class="grid2"><button type="button" class="btn2" data-mp="ressayer">Réessayer</button><button type="button" class="btn" data-mp="retour">Retour</button></div></div>';
       document.body.appendChild(w);
       // hors de la page de l'écran : ses boutons ont leur propre écoute (la délégation de l'appli ne couvre que l'écran et les fenêtres)
       w.addEventListener('click', function (e) {
         var b = e.target.closest('[data-mp]');
         if (!b) return;
-        if (b.getAttribute('data-mp') === 'retour') app.back('#/educ/missions');
-        else { var fr = cadre(), s = fr && fr.getAttribute('data-src'); if (fr) { fr.setAttribute('data-src', ''); ouvrir(s); } }
+        if (b.getAttribute('data-mp') === 'retour') app.back(w.getAttribute('data-retour'));
+        else { var fr = cadre(), s = fr && fr.getAttribute('data-src'); if (fr) { fr.setAttribute('data-src', ''); ouvrir(s, mode, retour); } }
       });
       var f = w.querySelector('iframe');
       // la page chargée sans son jeu (erreur du réseau, page introuvable) : le message tout de suite
@@ -126,24 +132,92 @@ window.MC = window.MC || {};
     if (fr.getAttribute('data-src') !== src) { fr.setAttribute('data-src', src); fr.setAttribute('src', src); surveiller(); }
   }
   app.route('/educ/missions/postes', function (p, q, cur) {
-    ouvrir(MP.adresse(versionIci(), q || {}));
+    ouvrir(MP.adresse(versionIci(), q || {}), 'educ', '#/educ/missions');
     // en quittant l'écran, l'épisode part (pas pour un simple redessin du même écran)
     if (cur) cur.cleanup = function () { setTimeout(function () { if (!surPostes()) retirer(); }, 0); };
     charger(false).then(initPage, function () { });
-    return '<main class="mpfull"><h1 class="sr-only">Missions de poste · épisode 1 (essai)</h1></main>';
+    return '<main class="mpfull"><h1 class="sr-only">Missions de poste (essai)</h1></main>';
   }, { adult: 'e' });
 
   function versPage(m) { var f = cadre(); if (f && f.contentWindow) { try { f.contentWindow.postMessage(m, location.origin); } catch (e) { } } }
-  function initPage() { if (cadre()) { var c = cache(); versPage({ mp: 'init', prenom: '', mes: MP.mesAvis(c && c.retours) }); } }
+  function modeIci() { var w = enveloppe(); return w ? w.getAttribute('data-mode') : ''; }
+  // (v94) seuls les avis sur la mission 1 (la page d'aujourd'hui) ; ceux de l'épisode 1 (v92) parlaient d'une autre page
+  function avisM1(l) { return (l || []).filter(function (x) { return x.episode === 'm1'; }); }
+  function initPage() {
+    if (!cadre()) return;
+    if (modeIci() === 'enfant') { initEnfant(); return; }
+    var c = cache(); versPage({ mp: 'init', mode: 'educ', prenom: '', mes: MP.mesAvis(avisM1(c && c.retours)) });
+  }
   window.addEventListener('message', function (ev) {
     var f = cadre();
     if (!f || ev.source !== f.contentWindow || ev.origin !== location.origin) return;
     var m = MP.lireMessage(ev.data);
     if (!m) return;
+    var enfant = modeIci() === 'enfant';
     if (m.mp === 'pret') { clearTimeout(tmKo); montrerKo(false); initPage(); }
-    else if (m.mp === 'fermer') app.back('#/educ/missions');
-    else if (m.mp === 'avis' && !document.querySelector('.modal')) monAvis(m);
+    else if (m.mp === 'fermer') app.back(enfant ? '#/semaine' : '#/educ/missions');
+    else if (m.mp === 'etape' && enfant) noterEtape(m);
+    else if (m.mp === 'avis' && !enfant && !document.querySelector('.modal')) monAvis(m);
   });
+
+  // ---------- (v94) la mission de la semaine de l'enfant ----------
+  // #/mission-poste : la même page en plein écran (?enfant=1). Le poste vient de l'appli (le principal), jamais du choix de l'enfant.
+  // Chaque étape part au serveur au premier passage (etapeMissionPoste) ; sans réseau, elle attend dans une file sur l'appareil
+  // (par enfant) et repart à la prochaine occasion : l'enfant continue de jouer. Avant l'ouverture, ou sans poste : l'Accueil.
+  function kidId() { var K = app.S.kid; return K && K.joueur ? K.joueur.id : null; }
+  function fileKey() { var id = kidId(); return id ? 'mc-mpfile:' + id : null; }
+  function fileLire() { var k = fileKey(), l = k && app.lsGet(k); return Array.isArray(l) ? l : []; }
+  function fileEcrire(l) { var k = fileKey(); if (k) app.lsSet(k, l && l.length ? l : null); }
+  function missionIci() { return MP.missionDuMoment(MC.CONFIG.MISSIONS_POSTE, MP.heureParis()); }
+  MC.mpEtat = function (me) { return MP.etatEnfant(me || app.S.me, missionIci(), fileLire()); };
+  var envoi = null;
+  // envoie la file, une étape après l'autre ; garde ce qui n'est pas parti (réseau, serveur pas encore à jour)
+  function envoyerFile() {
+    if (envoi) return envoi;
+    var K = app.S.kid, who = kidId();
+    if (!K || !who) return Promise.resolve();
+    function suivante() {
+      var l = fileLire(), e = l[0];
+      if (!e || kidId() !== who) return Promise.resolve();
+      return MC.api.call('etapeMissionPoste', { token: K.token, mission: e.mission, poste: e.poste, etape: e.etape, valeur: e.valeur, ok: e.ok }, { silent: true }).then(function (res) {
+        if (kidId() !== who) return;
+        fileEcrire(fileLire().slice(1));
+        if (res && res.joueur) app.setMe(res);
+        versPage({ mp: 'etapeOk', etape: e.etape });
+        return suivante();
+      }, function (err) {
+        // refusée par le serveur (valeur ou poste qui ne va pas) : on ne la renverra jamais ; le reste attend la prochaine fois
+        if (err && err.code === 'invalide' && kidId() === who) { fileEcrire(fileLire().slice(1)); return suivante(); }
+      });
+    }
+    envoi = suivante().then(function () { envoi = null; }, function () { envoi = null; });
+    return envoi;
+  }
+  MC.mpEnvoyer = envoyerFile;
+  window.addEventListener('online', function () { envoyerFile(); });
+  setTimeout(function () { if (app.S.kid && fileLire().length) envoyerFile(); }, 2500);   // à l'ouverture de l'appli : ce qui attendait
+  function noterEtape(m) {
+    var et = MC.mpEtat();
+    if (!et.mission || et.poste !== m.poste || et.mission.id !== m.mission) return;   // pas sa mission, pas son poste
+    fileEcrire(MP.ajouterFile(fileLire(), { mission: m.mission, poste: m.poste, etape: m.etape, valeur: m.valeur, ok: m.ok }));
+    envoyerFile();
+  }
+  function initEnfant() {
+    var me = app.S.me, et = MC.mpEtat(me), M = et.mission;
+    if (!M || !et.poste || !me) return;
+    versPage({ mp: 'init', mode: 'enfant', prenom: (me.joueur && me.joueur.prenom) || '', poste: et.poste, etapes: et.etapes,
+      ouverture: M.ouverture.slice(0, 10), suivante: (M.suivante || '').slice(0, 10), rdv: M.rdv || '', auj: MP.heureParis().slice(0, 10) });
+  }
+  app.route('/mission-poste', function (p, q, cur) {
+    return app.loadMe().then(function (me) {
+      var et = MC.mpEtat(me);
+      if (!et.mission || !et.poste) { app.go('#/semaine', true); return '<main></main>'; }
+      ouvrir(MP.adresseEnfant(versionIci()), 'enfant', '#/semaine');
+      if (cur) cur.cleanup = function () { setTimeout(function () { if (!/^#\/mission-poste(\?|$)/.test(location.hash)) retirer(); }, 0); };
+      envoyerFile();
+      return '<main class="mpfull"><h1 class="sr-only">Ma mission de poste</h1></main>';
+    });
+  }, { kid: true });
 
   // « Mon avis » : C'est juste / À revoir, et un mot (obligatoire pour « À revoir »)
   function monAvis(m) {
@@ -161,7 +235,7 @@ window.MC = window.MC || {};
         if (!choix) { ui.toast('Choisissez « C\'est juste » ou « À revoir ».', true); return; }
         if (choix === 'revoir' && tx.length < 3) { ui.toast('Dites en quelques mots ce qui est à revoir.', true); if (t) t.focus(); return; }
         if (b) b.disabled = true;
-        app.adultCall('retourMission', { episode: 'ep1', poste: m.poste, situation: m.situation, variante: m.variante, avis: choix, texte: tx }).then(function (r) {
+        app.adultCall('retourMission', { episode: 'm1', poste: m.poste, situation: m.situation, variante: m.variante, avis: choix, texte: tx }).then(function (r) {
           var d = cache() || { retours: [] }, l = (d.retours || []).filter(function (x) { return x.id !== r.retour.id; });
           l.unshift(r.retour); setCache({ retours: l }, tok);
           versPage({ mp: 'avisOk', retour: { poste: r.retour.poste, situation: r.retour.situation, variante: r.retour.variante, avis: r.retour.avis } });
