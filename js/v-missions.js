@@ -86,7 +86,14 @@ window.MC = window.MC || {};
     var persoFaites = skOn ? SK.missionPerso(d, true).filter(function (m) { return m.statut === 'faite'; }) : [];
     // les missions spéciales (le poste, les copains) : chacune sa ligne, faite ou à faire
     var specFaites = M.visibles().filter(function (Dx) { return M.etat(d, Dx.id).faite; });
-    var nEnCours = spec.length + aFaireG.length + (mpa ? 1 : 0), nFaites = faitesG.length + persoFaites.length + specFaites.length;
+    // (v94) la mission de poste (enfant, une fois ouverte et avec un poste) : à faire ou faite, toujours rejouable ici
+    var mpe = R.k && MC.mpEtat ? MC.mpEtat(d) : null, mpP = mpe && mpe.mission && mpe.poste ? MC.mpostes.poste(mpe.poste) : null;
+    if (!mpP) mpe = null;
+    function mpLigne() {
+      return '<a class="li mrow" href="#/mission-poste"><span class="mic' + (mpe.faite ? '' : ' gold') + '">' + icon('target', 18) + '</span><span class="grow"><span class="t1">Mission de poste · ' + esc(mpe.mission.titre) + '</span>' +
+        '<span class="t2">' + esc(mpP.nom) + (mpe.faite ? ' · +' + mpe.xp + ' XP' : mpe.commencee ? ' · à finir' : ' · 5’') + '</span></span>' + icon('right', 16) + '</a>';
+    }
+    var nEnCours = spec.length + aFaireG.length + (mpa ? 1 : 0) + (mpe && !mpe.faite ? 1 : 0), nFaites = faitesG.length + persoFaites.length + specFaites.length + (mpe && mpe.faite ? 1 : 0);
     function specHref(Dx) { return R.k ? Dx.lien : R.base + '/jeu10'; }
     var tabs = ui.subtabs(navKey(R, 'missions'), [['encours', R.base, 'En cours · ' + nEnCours], ['faites', R.base + '?vue=faites', 'Faites · ' + nFaites]], vue, '#FF4FA3', 'Missions');
     var body = '';
@@ -99,6 +106,7 @@ window.MC = window.MC || {};
         var t2 = Dx.id === 'poste' ? T(R, 'Tes postes', 'Ses postes') + ' : ' + ex.postes.map(function (id) { return esc(M.poste(id).nom); }).join(' · ') : T(R, ex.copains.length + ' copain' + (ex.copains.length > 1 ? 's' : '') + ', en secret', 'Ses copains restent secrets');
         items.push({ at: ex.date, html: '<a class="li mrow" href="' + specHref(Dx) + '"><span class="mic">' + icon(Dx.icon, 18) + '</span><span class="grow"><span class="t1">' + esc(Dx.titre) + '</span><span class="t2">' + t2 + ' · +' + C.XP.mission + ' XP</span></span>' + icon('right', 16) + '</a>' });
       });
+      if (mpe && mpe.faite) items.push({ at: (((d.missionsPoste || []).filter(function (x) { return x.mission === mpe.mission.id && x.poste === mpe.poste; })[0]) || {}).date || '', html: mpLigne() });
       items.sort(function (a, b) { return (a.at || '') < (b.at || '') ? 1 : -1; });
       body = items.length ? '<ul class="list">' + items.map(function (x) { return '<li>' + x.html + '</li>'; }).join('') + '</ul>' : '<div class="empty">' + T(R, 'Pas encore de mission faite. Elles arrivent ici, avec tes résultats.', 'Pas encore de mission faite.') + '</div>';
     } else {
@@ -117,6 +125,7 @@ window.MC = window.MC || {};
         var ex = M.etat(d, Dx.id);
         eq += '<li><a class="li mrow" href="' + specHref(Dx) + '"><span class="mic gold">' + icon(ex.bloquee ? 'lock' : Dx.icon, 18) + '</span><span class="grow"><span class="t1">' + esc(Dx.titre) + '</span><span class="t2">' + (ex.bloquee ? 'Se débloque après « ' + esc(M.def(Dx.apres).titre) + ' »' : Dx.id === 'poste' ? T(R, 'Choisis ton top : 1 à 3 postes', 'Choisir son top : 1 à 3 postes') : T(R, 'Autant de copains que tu veux, c\'est secret', 'Ses copains de jeu, en secret')) + (Dx.fin >= L.today() ? ' · jusqu\'au ' + jour(Dx.fin) : '') + ' · +' + C.XP.mission + ' XP</span></span>' + icon('right', 16) + '</a></li>';
       });
+      if (mpe && !mpe.faite) eq += '<li>' + mpLigne() + '</li>';
       aFaireG.forEach(function (x) {
         var m = x.def, nq = (m.questions || []).length;
         var t2 = m.sorte === 'video' ? (x.vu ? 'Vidéo vue · ' + (nq ? 'le quiz à faire' : 'à terminer') : 'Une vidéo' + (nq ? ' et ' + nq + ' question' + (nq > 1 ? 's' : '') : '')) : 'QCM · ' + nq + ' question' + (nq > 1 ? 's' : '');

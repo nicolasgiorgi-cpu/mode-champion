@@ -34,10 +34,10 @@ let m = MP.lireMessage({ mp: 'avis', poste: 'l3', situation: 4, variante: true, 
 assert.deepStrictEqual(J(m), { mp: 'avis', poste: 'l3', situation: 4, variante: true, titre: '3e ligne · situation 4 (variante)', sous: 'Attaque · un copain est plaqué' });
 m = MP.lireMessage({ mp: 'avis', poste: 'l3', situation: 2, variante: true });
 assert.strictEqual(m.variante, false, 'variante : situation 4 seulement');
-assert.strictEqual(m.titre, '3e ligne · situation 2', 'un titre par défaut');
+assert.strictEqual(m.titre, '3e ligne · Caméra joueur', 'un titre par défaut');
 m = MP.lireMessage({ mp: 'avis', poste: 'arr', situation: 0, titre: 'x'.repeat(300) });
 assert.strictEqual(m.titre.length, 80, 'titre coupé');
-assert.strictEqual(MP.lireMessage({ mp: 'avis', poste: 'arr', situation: 0 }).titre, 'Arrière · fin de l\'épisode');
+assert.strictEqual(MP.lireMessage({ mp: 'avis', poste: 'arr', situation: 0 }).titre, 'Arrière · La fin et l’objectif');
 assert.strictEqual(MP.lireMessage({ mp: 'avis', poste: 'pil', situation: 4, variante: 'oui' }).variante, false);
 
 // mes avis, mon avis sur un écran
@@ -63,7 +63,7 @@ assert.deepStrictEqual(J(G.map(g => g.poste.id)), ['pil', 'ail'], 'ordre du terr
 assert.deepStrictEqual(J(G[0].sits.map(s => [s.situation, s.variante])), [[1, false], [4, false], [4, true], [0, false]]);
 assert.deepStrictEqual(J(G[0].sits[0].retours.map(x => x.id)), ['f', 'b'], 'le plus récent d\'abord');
 assert.strictEqual(G[0].n, 5); assert.strictEqual(G[0].juste, 3); assert.strictEqual(G[0].revoir, 2);
-assert.strictEqual(MP.sitNom(4, true), 'Situation 4 · variante'); assert.strictEqual(MP.sitNom(0), 'Fin de l\'épisode'); assert.strictEqual(MP.sitNom(2, false), 'Situation 2');
+assert.strictEqual(MP.sitNom(4, true), 'Le geste · variante'); assert.strictEqual(MP.sitNom(0), 'La fin et l’objectif'); assert.strictEqual(MP.sitNom(2, false), 'Caméra joueur'); assert.strictEqual(MP.sitNom(1), 'Place-toi');
 assert.deepStrictEqual(J(MP.compte(R.slice(0, 6))), { n: 6, revoir: 3 });
 assert.deepStrictEqual(J(MP.grouper(null)), []);
 
@@ -115,4 +115,33 @@ f = MP.ajouterFile(f, { mission: 'm1', poste: 'ctr', etape: 'place', valeur: 'ok
 f = MP.ajouterFile(f, { mission: 'm1', poste: 'ctr', etape: 'cj', valeur: { depart: 'pile', regard: '' }, ok: true });
 assert.strictEqual(f.length, 2); assert.strictEqual(f[0].valeur, 'near');
 assert.strictEqual(MP.adresseEnfant(94), 'missions-postes/index.html?enfant=1&v=94');
+
+// ---------- (v94) le suivi des éducs ----------
+assert.strictEqual(MP.principalDe({ postesOk: ['ailier', 'centre'], postesPref: ['centre'] }), 'ctr', 'le 1er préféré');
+assert.strictEqual(MP.principalDe({ postesOk: ['arriere', 'ailier'], postesPref: null }), 'arr', 'sinon le 1er poste');
+assert.strictEqual(MP.principalDe({ postesOk: ['gardien', 'pilier'], postesPref: [] }), 'pil', 'un poste inconnu de la mission est sauté, comme au serveur');
+assert.strictEqual(MP.principalDe({ postesOk: ['pilier'], postesPref: ['gardien', 'talonneur'] }), 'tal');
+assert.strictEqual(MP.principalDe(null), null); assert.strictEqual(MP.principalDe({ postesOk: [] }), null);
+const et = (o) => { const r = {}; Object.keys(o).forEach(k => { r[k] = { valeur: o[k][0], ok: o[k][1] }; }); return r; };
+const JJ = [
+  { id: 'a', prenom: 'Zoé', terrain: { postesOk: ['centre'] }, missionsPoste: [{ mission: 'm1', poste: 'ctr', faite: true, etapes: et({ place: ['ok', true], cj: [{}, false], objectif: [true, true] }) }] },
+  { id: 'b', prenom: 'Adam', terrain: { postesOk: ['centre'] }, missionsPoste: [{ mission: 'm1', poste: 'ctr', faite: false, etapes: et({ place: ['no', false], cj: [{}, false] }) }] },
+  { id: 'c', prenom: 'Léo', terrain: { postesOk: ['centre'] }, missionsPoste: [{ mission: 'm1', poste: 'ail', faite: true, etapes: et({ objectif: [true, true] }) }] },
+  { id: 'd', prenom: 'Inès', terrain: { postesOk: ['arriere'] }, missionsPoste: [{ mission: 'm1', poste: 'arr', faite: false, etapes: et({ cj: [{ choix: ['balle', 'exter'] }, false] }) }] },
+  { id: 'e', prenom: 'Noé', terrain: { postesOk: ['arriere'] }, missionsPoste: [{ mission: 'm1', poste: 'arr', faite: false, etapes: et({ cj: [{ choix: ['balle', 'inter'] }, true] }) }] },
+  { id: 'f', prenom: 'Lou', terrain: { postesOk: [] }, missionsPoste: [] },
+  { id: 'g', prenom: 'Anna', terrain: null }
+];
+const S = J(MP.suivi(JJ, 'm1'));
+assert.deepStrictEqual(S.postes.map(p => p.poste.id), ['ctr', 'arr'], 'ordre du terrain');
+const ctr = S.postes[0];
+assert.deepStrictEqual(ctr.faites.map(x => x.prenom), ['Zoé']);
+assert.deepStrictEqual(ctr.commencees.map(x => [x.prenom, x.n]), [['Adam', 2]]);
+assert.deepStrictEqual(ctr.pas.map(x => x.prenom), ['Léo'], 'faite à un autre poste : pas commencée à son poste d\'aujourd\'hui');
+assert.deepStrictEqual(ctr.rate, { etape: 'cj', nom: 'Caméra joueur', n: 2 });
+assert.strictEqual(ctr.choixArr, null);
+assert.deepStrictEqual(S.postes[1].choixArr, [[{ choix: 'balle', nom: 'Sous le ballon', n: 2 }], [{ choix: 'exter', nom: 'Côté extérieur', n: 1 }, { choix: 'inter', nom: 'Côté intérieur', n: 1 }]]);
+assert.deepStrictEqual(S.sansPoste.map(x => x.prenom), ['Anna', 'Lou'], 'sans poste, par prénom');
+assert.deepStrictEqual(S.total, { n: 5, faites: 1, commencees: 3 });
+assert.deepStrictEqual(J(MP.suivi([], 'm1')), { postes: [], sansPoste: [], total: { n: 0, faites: 0, commencees: 0 } });
 console.log('OK test_mpostes');

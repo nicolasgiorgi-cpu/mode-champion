@@ -80,14 +80,75 @@ window.MC = window.MC || {};
         }).join('') + '</div>';
     }).join('');
   }
-  MC.mpSection = function (rd) {
-    var l = avisM1(rd && rd.retours), c = MP.compte(l);
+  // (v94) la section : la mission 1 (le suivi des enfants), le « Rappel au rassemblement », l'essai des éducs et leurs retours
+  function actifsDe(gr) {
+    return ((gr && gr.joueurs) || []).filter(function (p) { return p.joueur && p.joueur.actif && !/^test$/i.test(p.joueur.prenom); })
+      .map(function (p) { return { id: p.joueur.id, prenom: p.joueur.prenom, terrain: p.terrain, missionsPoste: p.missionsPoste || [] }; });
+  }
+  function mission1() { var l = MC.CONFIG.MISSIONS_POSTE || []; for (var i = 0; i < l.length; i++) if (l[i].id === 'm1') return l[i]; return null; }
+  var JOURS_FR = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  function quand(iso) { var d = new Date(iso.slice(0, 10) + 'T12:00:00'), h = iso.slice(11, 13); return JOURS_FR[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + (h ? ' à ' + Number(h) + ' h' : ''); }
+  MC.mpSection = function (rd, gr) {
+    var l = avisM1(rd && rd.retours), c = MP.compte(l), M = mission1();
     var t2 = 'Éducs seulement' + (rd ? ' · ' + (c.n ? c.n + ' retour' + (c.n > 1 ? 's' : '') + (c.revoir ? ' · ' + c.revoir + ' à revoir' : '') : 'pas encore de retour') : '');
-    return '<section class="sec" data-cible="mpostes"><h2 class="h2">Missions de poste</h2><ul class="list"><li><a class="li mrow" href="#/educ/missions/postes">' +
-      '<span class="mtag mpt">Essai</span><span class="grow"><span class="t1">Mission 1 · Défendre (essai)</span><span class="t2">' + t2 + '</span></span>' + icon('right', 16) + '</a></li></ul>' +
+    var suivi = '';
+    if (M && gr) {
+      var S = MP.suivi(actifsDe(gr), M.id), ouverte = M.ouverture <= MP.heureParis(), sp = S.sansPoste.length;
+      suivi = '<li><a class="li mrow" href="#/educ/missions/suivi"><span class="mtag mpt">Poste</span><span class="grow"><span class="t1">Mission 1 · ' + esc(M.titre) + '</span><span class="t2">' +
+        (ouverte ? S.total.faites + ' / ' + S.total.n + ' l\'ont faite' + (S.total.commencees ? ' · ' + S.total.commencees + ' en cours' : '') : 'Pour les enfants le ' + esc(quand(M.ouverture))) +
+        (sp ? ' · <b style="color:var(--orange)">' + sp + ' sans poste</b>' : '') + '</span></span>' + icon('right', 16) + '</a></li>' +
+        '<li><a class="li mrow" href="#/educ/missions/rappel"><span class="mtag mpt">Match</span><span class="grow"><span class="t1">Rappel au rassemblement</span><span class="t2">L\'objectif de chaque poste</span></span>' + icon('right', 16) + '</a></li>';
+    }
+    return '<section class="sec" data-cible="mpostes"><h2 class="h2">Missions de poste</h2><ul class="list">' + suivi + '<li><a class="li mrow" href="#/educ/missions/postes">' +
+      '<span class="mtag mpt">Essai</span><span class="grow"><span class="t1">Essayer la mission 1</span><span class="t2">' + t2 + '</span></span>' + icon('right', 16) + '</a></li></ul>' +
       (l.length ? '<details class="mpret"' + (OUV ? ' open' : '') + '><summary>Retours des éducs</summary><div class="mpgs">' + liste(l) + '</div></details>' : '') +
       '</section>';
   };
+
+  // (v94) le suivi de la mission 1 : par poste, qui l'a faite, commencée, pas commencée ; l'étape la plus ratée ; les choix de
+  // l'arrière ; les enfants sans poste (ils voient « Demande ton poste à ton éduc »)
+  function noms(l, cls, n) {
+    return l.map(function (x) { return '<a class="mpsv ' + cls + '" href="#/educ/joueur/' + esc(x.id) + '">' + (cls === 'ok' ? icon('check', 13) + ' ' : '') + esc(x.prenom) + (n && x.n ? ' · ' + x.n + '/5' : '') + '</a>'; }).join('');
+  }
+  app.route('/educ/missions/suivi', function () {
+    return MC.loadGroup().then(function (gr) {
+      var M = mission1(), bar = MC.educBar(gr, 'Mission 1 · Défendre', '#/educ/missions', 'Missions');
+      if (!M) return '<main class="screen">' + bar + '<div class="empty">Pas de mission de poste.</div></main>';
+      var S = MP.suivi(actifsDe(gr), M.id), T = S.total, ouverte = M.ouverture <= MP.heureParis();
+      var postes = S.postes.map(function (P) {
+        var n = P.faites.length + P.commencees.length + P.pas.length;
+        return '<section class="sec mpsp" style="--pc:' + P.poste.col + '"><div class="between"><h2 class="h2">' + esc(P.poste.nom) + '</h2><span class="hud">' + P.faites.length + ' / ' + n + '</span></div>' +
+          '<div class="mpsvs">' + noms(P.faites, 'ok') + noms(P.commencees, 'enc', true) + noms(P.pas, 'pas') + '</div>' +
+          (P.rate ? '<p class="small mpsr">Le plus raté : <b>' + esc(P.rate.nom) + '</b> (' + P.rate.n + ')</p>' : '') +
+          (P.choixArr ? ['Ça tape', 'Ça ouvre'].map(function (t, i) { return P.choixArr[i].length ? '<p class="small mpsr">' + t + ' : ' + P.choixArr[i].map(function (c) { return esc(c.nom) + ' ' + c.n; }).join(' · ') + '</p>' : ''; }).join('') : '') +
+          '</section>';
+      }).join('');
+      return '<main class="screen">' + bar +
+        '<div class="head"><span class="kicker" style="color:var(--pink)">' + (ouverte ? 'Ouverte depuis le ' : 'Pour les enfants le ') + esc(quand(M.ouverture)) + '</span></div>' +
+        '<div class="grid3"><div class="tile"><span class="v" style="color:var(--green)">' + T.faites + '</span><span class="l mpsl">faite</span></div>' +
+        '<div class="tile"><span class="v" style="color:var(--orange)">' + T.commencees + '</span><span class="l mpsl">en cours</span></div>' +
+        '<div class="tile"><span class="v">' + (T.n - T.faites - T.commencees) + '</span><span class="l mpsl">pas commencée</span></div></div>' +
+        (S.sansPoste.length ? '<section class="sec mpsp sans"><div class="between"><h2 class="h2">Sans poste</h2><span class="hud" style="color:var(--orange)">' + S.sansPoste.length + '</span></div>' +
+          '<div class="mpsvs">' + noms(S.sansPoste, 'pas') + '</div></section>' : '') +
+        postes + '</main>';
+    });
+  }, { adult: 'e', nav: 'e:progres', bg: '#33122A' });
+
+  // (v94) « Rappel au rassemblement » : l'objectif de chaque poste, en gros, lisible au bord du terrain ; qui joue où
+  app.route('/educ/missions/rappel', function () {
+    return MC.loadGroup().then(function (gr) {
+      var M = mission1(), O = (window.MC_OBJECTIFS && M && MC_OBJECTIFS[M.id]) || {}, qui = {};
+      actifsDe(gr).forEach(function (j) { var po = MP.principalDe(j.terrain); if (po) (qui[po] = qui[po] || []).push(j.prenom); });
+      var cartes = MP.POSTES.filter(function (P) { return O[P.id]; }).map(function (P) {
+        var l = (qui[P.id] || []).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+        return '<li class="mprp" style="--pc:' + P.col + '"><span class="mprn">' + esc(P.nom) + '</span><span class="mpro">' + esc(O[P.id]) + '</span>' +
+          (l.length ? '<span class="mprq">' + esc(l.join(' · ')) + '</span>' : '') + '</li>';
+      }).join('');
+      return '<main class="screen">' + MC.educBar(gr, 'Au rassemblement', '#/educ/missions', 'Missions') +
+        '<div class="head"><span class="kicker" style="color:var(--pink)">Mission 1 · ' + esc(M ? M.titre : '') + '</span></div>' +
+        '<ul class="mprl">' + cartes + '</ul></main>';
+    });
+  }, { adult: 'e', nav: 'e:progres', bg: '#33122A' });
   // le volet reste ouvert d'un affichage à l'autre (données fraîches, avis envoyé)
   document.addEventListener('toggle', function (e) { if (e.target && e.target.classList && e.target.classList.contains('mpret')) OUV = e.target.open; }, true);
 

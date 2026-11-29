@@ -3,7 +3,7 @@
 // recalcule si elle est réussie ; 15 XP par étape réussie (Place-toi, Caméra joueur, Le choix), 15 pour le geste, 15 pour
 // l'objectif : 75 au plus, une seule fois ; « faite » à l'objectif. Poste non attribué refusé ; enfant sans poste ; l'arrière
 // (2 choix) ; un parent, un éduc ou un autre enfant ne peut pas écrire ; les XP entrent dans le total (MC.logic) ;
-// les éducs lisent tout (action missionsPoste), « Sans poste » compris.
+// les éducs lisent tout par la fiche du groupe (group).
 // Lancer : sh outils/fabriquer-serveur.sh && node tests/test_missions_poste.js
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const ctx = { window: {}, console, Date, Math, JSON }; ctx.window = ctx; vm.createContext(ctx);
@@ -113,18 +113,16 @@ assert.strictEqual(ctx.Core._xpMP({ place: { ok: true }, cj: { ok: true }, choix
 assert.strictEqual(dossier(lou).missionsPoste.length, 1); assert.strictEqual(dossier(lou).missionsPoste[0].poste, 'arr');
 assert.strictEqual(dossier(zoe).missionsPoste.length, 0);
 
-// les éducs : tous les joueurs avec leur poste principal (null = « Sans poste ») et toutes les lignes ; pas les enfants ni les parents
-r = g.call({ action: 'missionsPoste', token: nico });
-assert.ok(!r.error, JSON.stringify(r));
-const P = {}; r.joueurs.forEach(j => { P[j.prenom] = j.poste; });
-assert.deepStrictEqual(P, { Tom: 'ctr', Lou: 'arr', 'Zoé': null });
-assert.strictEqual(r.lignes.length, 2); assert.ok(r.lignes.every(l => l.joueurId && l.maj && l.etapes));
-assert.ok(g.call({ action: 'missionsPoste', token: tom.tok }).error, 'enfant refusé');
-assert.ok(g.call({ action: 'missionsPoste', token: famTom }).error, 'parent refusé');
+// les éducs suivent par la fiche du groupe ; pas d'action à part
+assert.ok(g.call({ action: 'missionsPoste', token: nico }).error, 'pas d\'action missionsPoste');
 // la fiche du groupe porte aussi les missions de poste (mêmes XP que chez l'enfant)
 r = g.call({ action: 'group', token: nico });
 const ft = r.joueurs.find(j => j.joueur.id === tom.id);
 assert.strictEqual(ft.missionsPoste.length, 1); assert.strictEqual(ft.missionsPoste[0].xp, 60);
+assert.ok(r.joueurs.find(j => j.joueur.id === zoe.id).missionsPoste.length === 0);
+// le poste principal calculé sur le site (MC.mpostes.principalDe) est celui du serveur, pour chaque fiche
+vm.runInContext(fs.readFileSync(__dirname + '/../js/mpostes.js', 'utf8'), ctx, { filename: 'mpostes' });
+r.joueurs.forEach(j => assert.strictEqual(ctx.MC.mpostes.principalDe(j.terrain), dossier({ tok: { [tom.id]: tom.tok, [lou.id]: lou.tok, [zoe.id]: zoe.tok }[j.joueur.id] }).postesMission.principal, j.joueur.prenom));
 
 // un poste changé par les éducs après la mission : la ligne reste (ses XP aussi), la nouvelle mission se joue au nouveau poste
 g.call({ action: 'setTerrain', token: nico, lignes: [{ joueurId: tom.id, postesOk: ['ailier', 'centre'], postesPref: ['ailier'] }] });

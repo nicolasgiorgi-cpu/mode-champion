@@ -72,6 +72,7 @@
       card('onglets', 'menu', '#38E8FF', 'L\'appli en 4 onglets', 'Accueil · Équipe · Progrès · Moi',
         ul([
           '<b>Accueil</b> : je fais quoi aujourd\'hui ? La séance du jour (le bouton pour la lancer), <b>mes missions</b> (ce que demandent tes éducs, comme choisir ton poste ; « Toutes » ouvre la liste), ta semaine en une ligne (tes étoiles, la <b>semaine parfaite</b>) et la dernière nouvelle de l\'équipe. Une pastille rose = une mission à faire.',
+          '<b>Mission de la semaine</b> : 5 minutes à ton poste, sur l\'Accueil (« Jouer », puis « Reprendre » si tu t\'arrêtes en route). Chaque étape réussie rapporte des XP, la première fois. À la fin, ton <b>objectif</b> pour le prochain match reste sur ton Accueil. Pas encore de poste ? Demande-le à ton éduc.',
           '<b>Équipe</b> : <b>Ça bouge</b>, le <b>défi d\'équipe</b> (une jauge commune : tes répétitions des séances guidées la remplissent avec celles des autres ; pleine, un badge pour tous), les séances et les records battus de l\'équipe cette semaine (un 👏 pour encourager les autres : tu choisis un mot tout prêt), et les <b>podiums</b> : le progrès du mois et la régularité de toute l\'équipe, et les records de chaque épreuve avec les joueurs de ton niveau (ta ligue).',
           '<b>Progrès</b> : tes <b>records</b> (tes meilleurs résultats, ton bilan, tes <b>compteurs</b> : tout ce que tu as fait dans tes séances guidées depuis septembre), tes <b>niveaux</b>' + (SKON ? ' et tes <b>Skills</b> (ton carnet de compétences rugby, 8 cartes d\'étoiles validées par tes éducs)' : '') + '.',
           '<b>Moi</b> : ton grade, tes XP, ' + (COPON ? 'tes postes et tes copains' : 'tes postes') + ', tes trophées, l\'aide et les réglages.',
@@ -298,6 +299,14 @@
           'Deux missions séparées, chacune avec ses XP et son badge : « Choisis ton poste » (1 à 3 <b>postes</b>, dans l\'ordre), puis « Avec qui tu aimes jouer » (ses <b>copains</b>, sans limite ; débloquée une fois le poste choisi). Les copains sont secrets : ni les autres enfants ni les parents ne les voient.',
           'Chaque mission a sa page dans Progrès › Missions : <b>Choisis ton poste</b> (qui l\'a faite, les postes demandés, choix 1 et choix 2-3), <b>Avec qui tu aimes jouer</b> (les copains de chacun).',
           'La fiche d\'un joueur (onglet Terrain) montre les 2 missions : ses postes et son test « Aide-moi à choisir », puis, repliés « éducs uniquement », ses copains et ceux qui l\'ont choisi (⇄ = ils se sont choisis l\'un l\'autre).'
+        ])) +
+      // (v94) les missions de poste des enfants
+      card('e-mpostes', 'target', '#FF4FA3', 'Missions de poste', 'Progrès › Missions',
+        ul([
+          '<b>Mission 1 · Défendre</b> : chaque enfant la joue sur son Accueil, une fois ouverte, à son <b>poste principal</b> (le 1er poste préféré ★ de sa fiche, sinon son 1er poste). 15 XP par étape réussie, 75 au plus, la première fois seulement.',
+          'Le suivi, par poste : qui l\'a faite, qui est en cours, qui ne l\'a pas commencée ; l\'étape la plus ratée ; les choix de l\'arrière. <b>Sans poste</b> : ces enfants voient « Demande ton poste à ton éduc » ; leur poste se règle sur leur fiche (onglet Terrain).',
+          '<b>Rappel au rassemblement</b> : l\'objectif de chaque poste et qui le joue, à lire avant le match.',
+          '<b>Essayer la mission 1</b> : tous les postes, et « Mon avis » à chaque étape. Rien n\'est enregistré pour un enfant.'
         ])) +
       card('skills-e', 'star', '#FFC23D', 'Skills, missions et +1', 'Progrès › Skills et Missions',
         ul([

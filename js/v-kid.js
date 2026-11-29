@@ -109,6 +109,30 @@
       '<div class="rdj-b"><span class="grow"><span class="t1">' + esc(nom) + '</span><span class="t2">' + esc(rec) + (ad ? ' · ' + esc(ad.replace(/\.$/, '')) : '') + '</span></span>' +
       '<a class="btn sm gold" href="#/tente/' + t.id + '">Je tente</a></div></section>';
   }
+  // (v94) la mission de poste de la semaine (mission 1 « Défendre ») : rien avant l'ouverture ; « Jouer », puis « Reprendre » ;
+  // faite : « Mon objectif » (celui de son poste principal) et le prochain rendez-vous, jusqu'à l'ouverture de la suivante ;
+  // sans poste : « Demande ton poste à ton éduc ». Sous la séance du jour (« Lancer la séance » reste au premier écran) ; au-dessus
+  // un jour sans séance à la maison (club, récup, repos : le samedi de l'ouverture, elle se voit tout de suite).
+  var JOURS_FR = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  function jourFr(iso) { var d = new Date(iso + 'T12:00:00'); return JOURS_FR[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1); }
+  function mpCarte(me) {
+    if (!MC.mpEtat || !MC.mpostes) return '';
+    var et = MC.mpEtat(me), M = et.mission, auj = MC.mpostes.heureParis();
+    if (!M || (M.suivante && M.suivante <= auj)) return '';   // après l'ouverture de la suivante : dans l'onglet Missions
+    var hud = function (t, c) { return '<span class="hud" style="color:var(' + c + ')">' + icon('target', 14) + ' ' + t + '</span>'; };
+    if (!et.poste) return '<section class="mpsem" data-etat="sansposte"><div class="between">' + hud('Mission de la semaine', '--pink') + '</div>' +
+      '<div class="rdj-b"><span class="grow"><span class="t1">' + esc(M.titre) + '</span><span class="t2">Demande ton poste à ton éduc.</span></span></div></section>';
+    if (et.faite) {
+      var ob = window.MC_OBJECTIFS && MC_OBJECTIFS[M.id] ? MC_OBJECTIFS[M.id][et.poste] : '', rdv = M.rdv && M.rdv >= auj.slice(0, 10) ? M.rdv : '';
+      return '<section class="mpsem fait" data-etat="faite"><div class="between">' + hud('Mon objectif', '--gold') + '<a class="lnk" href="#/mission-poste">Rejouer</a></div>' +
+        '<div class="rdj-b"><span class="grow"><span class="t1 mpsem-ob">' + esc(ob) + '</span>' + (rdv ? '<span class="t2">Prochain rendez-vous : ' + esc(jourFr(rdv)) + '</span>' : '') + '</span></div></section>';
+    }
+    var P = MC.mpostes.poste(et.poste);
+    return '<section class="mpsem" data-etat="' + (et.commencee ? 'commencee' : 'ouverte') + '"><div class="between">' + hud('Mission de la semaine', '--pink') + '</div>' +
+      '<div class="rdj-b"><span class="grow"><span class="t1">' + esc(M.titre) + '</span><span class="t2">' + esc(P ? P.nom : '') + ' · 5’</span></span>' +
+      '<a class="btn sm" href="#/mission-poste">' + (et.commencee ? 'Reprendre' : 'Jouer') + '</a></div></section>';
+  }
+  MC.mpCarte = mpCarte;
   MC.act.rdjPas = function () { if (app.S.me) app.lsSet('mc-rdj:' + app.S.me.joueur.id, L.today()); app.rerender(); };
 
   app.route('/semaine', function (p, q, cur) {
@@ -117,6 +141,7 @@
       cur.after = function (root) {
         if (MC.news) setTimeout(function () { if (location.hash.indexOf('#/semaine') === 0) MC.news.maybeShow('k', me.joueur.id); }, 350);
         if (MC.equipe) MC.equipe.rafraichir(me);   // (v73) la dernière nouvelle de l'équipe, en fond
+        if (MC.mpEnvoyer) MC.mpEnvoyer();   // (v94) les étapes de la mission de poste restées sur l'appareil
         // « À regarder » : consulté = replié la prochaine fois. « Consulté » = refermé à la main, ou l'enfant a quitté l'écran
         // (pas à l'affichage : la mise à jour qui arrive du serveur juste après le replierait sous ses yeux)
         var ar = root && root.querySelector('.areg');
@@ -224,7 +249,7 @@
       '<div class="head acc-h"><span class="kicker">' + esc(C.JOURS[type].jour.toUpperCase()) + ' · ' + (cy.semaine > 8 ? 'FIN DU CYCLE' : 'SEMAINE ' + cy.semaine + ' / 8') + '</span>' +
       '<h1 class="acc-t">' + (type === 'repos' ? 'Aujourd\'hui' : 'Séance du jour') + '</h1></div>' +   // (v55) pas « Mission » ; (v68) plus de grand titre
       bravosCarte(me) +
-      '<div class="home"><div>' + mission + rdjCarte(me, st) + '</div><div class="side">' +
+      '<div class="home"><div>' + (j.maison ? mission + mpCarte(me) : mpCarte(me) + mission) + rdjCarte(me, st) + '</div><div class="side">' +
       (MC.accueil ? MC.accueil.kidChecklist(me, st) : '') +
       missionsAccueil(me) +
       '<section class="sec acc-sem"><div class="between"><h2 class="h2">Ma semaine</h2><span class="hud" style="color:var(--gold)">' + wk.stars + ' / 6 étoiles</span></div>' +

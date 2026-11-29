@@ -1,4 +1,4 @@
-# (v92) Missions de poste, épisode 1 : essai pour les éducs (demande de Nicolas du 20/11/2026). Progrès › Missions : la section
+# (v92, v94) Missions de poste, essai pour les éducs (demande du propriétaire du 20/11/2026), adapté à la mission 1 « Défendre » (v94). Progrès › Missions : la section
 # « Missions de poste » en haut, l'entrée ouvre l'épisode (missions-postes/index.html) en plein écran dans une iframe du même site ;
 # le choix du poste et le « ? » restent ; « Mon avis » sur chaque situation et sur la fin (C'est juste / À revoir + un mot,
 # envoyé par l'appli avec la session de l'éduc : retourMission) ; « Retours des éducs » par poste puis par situation, « Voir »
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     h2 = ev("[...document.querySelectorAll('main .sec > .h2, main .sec .between .h2')].map(h => h.textContent.trim())")
     check('Progrès › Missions : « Missions de poste » en premier', len(h2) > 1 and h2[0] == 'Missions de poste' and h2[1] == 'Pour le groupe', h2)
     a = pg.query_selector('a[href="#/educ/missions/postes"]')
-    check('l\'entrée « Missions de poste · épisode 1 (essai) »', a is not None and 'Missions de poste · épisode 1 (essai)' in a.inner_text() and 'Éducs seulement' in a.inner_text(), a.inner_text() if a else None)
+    check('l\'entrée « Essayer la mission 1 » (v94)', a is not None and 'Essayer la mission 1' in a.inner_text() and 'Éducs seulement' in a.inner_text(), a.inner_text() if a else None)
     check('… pas encore de retour : pas de liste', 'pas encore de retour' in a.inner_text() and pg.query_selector('details.mpret') is None)
     check('pas de défilement de côté', noscroll())
 
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     fl.locator('.ebb').click(); pg.wait_for_timeout(500)
     m = pg.query_selector('.modal')
     check('« Mon avis » ouvre la fenêtre de l\'appli', m is not None and 'MON AVIS' in m.inner_text().upper())
-    check('… le poste et la situation', m is not None and 'Pilier · situation 1' in m.inner_text() and 'Défense' in m.inner_text(), m.inner_text() if m else None)
+    check('… le poste et la situation', m is not None and 'Pilier · Place-toi' in m.inner_text() and 'Mission 1 · Défendre' in m.inner_text(), m.inner_text() if m else None)
     check('… au-dessus de l\'épisode', ev("+getComputedStyle(document.querySelector('.modal')).zIndex > +getComputedStyle(document.querySelector('.mpwrap')).zIndex"))
     pg.click('.modal .mbtns button:has-text("Envoyer")'); pg.wait_for_timeout(400)
     check('sans choix : rien ne part', pg.query_selector('.modal') is not None and len(rets()) == 0)
@@ -98,18 +98,16 @@ with sync_playwright() as p:
     check('un redessin ne recharge pas l\'épisode', pg.query_selector('#mpframe').content_frame().evaluate('window.__garde') == 1)
     fr = pg.query_selector('#mpframe').content_frame(); fev = fr.evaluate
 
-    # ----- le « ? » : la situation 4 et sa variante -----
+    # ----- le « ? » : « 4 · Le geste » (v94 : plus de variante) -----
     fl.locator('.top [data-act="menu"]').click(); pg.wait_for_timeout(300)
-    fl.locator('[data-act="jump"][data-s="play"][data-i="3"]').click(); pg.wait_for_timeout(400)
-    fl.locator('.top [data-act="menu"]').click(); pg.wait_for_timeout(300)
-    fl.locator('[data-act="altv"]').click(); pg.wait_for_timeout(400)
-    check('la variante de la situation 4', fev('MQ.S.alt === true && MQ.S.i === 3'))
+    fl.locator('[data-act="jump"][data-s="geste"]').click(); pg.wait_for_timeout(500)
+    check('le geste (situation 4)', fev('MQ.S.scr') == 'geste')
     fl.locator('.ebb').click(); pg.wait_for_timeout(500)
-    check('« Mon avis » : la variante est nommée', pg.query_selector('.modal') is not None and 'Pilier · situation 4 (variante)' in pg.inner_text('.modal'), pg.inner_text('.modal') if pg.query_selector('.modal') else None)
-    pg.click('.modal [data-av="juste"]'); pg.fill('#mptexte', 'Bonne variante.')
+    check('« Mon avis » : « Pilier · Le geste »', pg.query_selector('.modal') is not None and 'Pilier · Le geste' in pg.inner_text('.modal'), pg.inner_text('.modal') if pg.query_selector('.modal') else None)
+    pg.click('.modal [data-av="juste"]'); pg.fill('#mptexte', 'Bon geste.')
     pg.click('.modal .mbtns button:has-text("Envoyer")'); pg.wait_for_timeout(1000)
     R = rets()
-    check('… enregistrée comme variante', any(x['situation'] == 4 and x['variante'] is True and x['avis'] == 'juste' for x in R), R)
+    check('… enregistrée : situation 4, sans variante, mission 1', any(x['situation'] == 4 and x['variante'] is False and x['avis'] == 'juste' and x['episode'] == 'm1' for x in R), R)
 
     # ----- la fin de l'épisode -----
     fl.locator('.top [data-act="menu"]').click(); pg.wait_for_timeout(300)
@@ -118,7 +116,7 @@ with sync_playwright() as p:
     check('la fin : « … Champion ! », pas de prénom', 'CHAMPION' in t.upper() and 'MARCEL' not in t.upper(), t[:80])
     check('la fin : « Mon avis » aussi', fr.query_selector('.ebb') is not None and 'Pas encore d’avis' in fr.inner_text('#ebs'))
     fl.locator('.ebb').click(); pg.wait_for_timeout(500)
-    check('… « Pilier · fin de l\'épisode »', 'Pilier · fin de l’épisode' in pg.inner_text('.modal'), pg.inner_text('.modal'))
+    check('… « Pilier · la fin et l\'objectif »', 'Pilier · la fin et l’objectif' in pg.inner_text('.modal'), pg.inner_text('.modal'))
     pg.click('.modal [data-av="revoir"]'); pg.fill('#mptexte', 'Le défi est un peu long à lire.')
     pg.click('.modal .mbtns button:has-text("Envoyer")'); pg.wait_for_timeout(1000)
     check('… enregistrée (situation 0)', any(x['situation'] == 0 and x['avis'] == 'revoir' for x in rets()))
@@ -129,7 +127,7 @@ with sync_playwright() as p:
       const a = await MC.api.call('addEduc', { token: t, nom: 'Cyril' });
       let r = await MC.api.call('adultLogin', { role: 'e', educId: a.educ.id, code: a.code });
       r = await MC.api.call('setAdultPin', { token: r.token, pin: '9753' });
-      await MC.api.call('retourMission', { token: r.token, poste: 'ail', situation: 2, avis: 'revoir', texte: 'L’ailier qui reste de son côté : à voir ensemble.' });
+      await MC.api.call('retourMission', { token: r.token, episode: 'm1', poste: 'ail', situation: 2, avis: 'revoir', texte: 'L’ailier qui reste de son côté : à voir ensemble.' });
       return true; })()""")
 
     # ----- « Missions » à la fin : retour à l'appli ; les retours, par poste puis par situation -----
@@ -144,7 +142,7 @@ with sync_playwright() as p:
     postes = ev("[...document.querySelectorAll('.mpg .mpgh b')].map(b => b.textContent)")
     check('rangés par poste, dans l\'ordre du terrain', postes == ['Pilier', 'Ailier'], postes)
     sits = ev("[...document.querySelectorAll('.mpg')][0] ? [...[...document.querySelectorAll('.mpg')][0].querySelectorAll('.mpsh > span')].map(s => s.textContent) : []")
-    check('… puis par situation (1, 4 variante, la fin)', sits == ['Situation 1', 'Situation 4 · variante', 'Fin de l\'épisode'], sits)
+    check('… puis par étape (Place-toi, Le geste, la fin)', sits == ['Place-toi', 'Le geste', 'La fin et l’objectif'], sits)
     tx = pg.inner_text('.mpgs')
     check('… avec l\'avis, le mot, qui et quand', 'À REVOIR' in tx.upper() and 'Le défi est un peu long à lire.' in tx and 'Moi ·' in tx and 'Cyril ·' in tx and 'L’ailier qui reste de son côté' in tx, tx[:300])
     check('… un « Voir » par situation', len(pg.query_selector_all('.mpvoir')) == 4)
@@ -159,13 +157,13 @@ with sync_playwright() as p:
     pg.click('.mpg >> nth=0 >> .mps >> nth=2 >> .mpvoir'); pg.wait_for_timeout(2200)
     check('« Voir » la fin : l\'adresse', pg.url.endswith('#/educ/missions/postes?p=pil&s=0'), pg.url)
     fr = pg.query_selector('#mpframe').content_frame()
-    check('… la page s\'ouvre sur la fin du Pilier', fr.evaluate('MQ.S.scr') == 'end' and fr.evaluate('MQ.S.post') == 'pil')
+    check('… la page s\'ouvre sur l\'objectif du Pilier', fr.evaluate('MQ.S.scr') == 'obj' and fr.evaluate('MQ.S.post') == 'pil')
     check('… et sait que j\'ai déjà donné mon avis', 'à revoir' in fr.inner_text('#ebs'), fr.inner_text('#ebs'))
     pg.go_back(); pg.wait_for_timeout(1200)
     check('Retour du navigateur : Progrès › Missions', pg.url.endswith('#/educ/missions'), pg.url)
-    pg.goto(BASE + '#/educ/missions/postes?p=pil&s=4&alt=1'); pg.wait_for_timeout(2200)
+    pg.goto(BASE + '#/educ/missions/postes?p=pil&s=4'); pg.wait_for_timeout(2200)
     fr = pg.query_selector('#mpframe').content_frame()
-    check('un lien vers la variante : situation 4, variante', fr.evaluate('MQ.S.i === 3 && MQ.S.alt === true && MQ.S.scr === "play"'))
+    check('un lien vers le geste : situation 4', fr.evaluate('MQ.S.scr === "geste"'))
     check('… « ✓ Avis donné : c\'est juste »', 'c’est juste' in fr.inner_text('#ebs'), fr.inner_text('#ebs'))
     # Retour de la page jusqu'au choix du poste, puis une fois de plus : l'appli reprend la main
     for _ in range(6):

@@ -23,7 +23,9 @@ MC.mpostes = (function () {
   // un écran de l'épisode : la situation 1 à 4, ou 0 = la fin ; la variante n'existe qu'en situation 4
   function sitOk(s) { return typeof s === 'number' && s >= 0 && s <= 4 && Math.floor(s) === s; }
   function cle(x) { return x.poste + '|' + x.situation + '|' + (x.situation === 4 && x.variante ? 1 : 0); }
-  function sitNom(s, v) { return s ? 'Situation ' + s + (v ? ' · variante' : '') : 'Fin de l\'épisode'; }
+  // (v94) les « situations » des avis sur la mission 1 : ses étapes (les mêmes noms que la page), 0 = la fin et l'objectif
+  var SIT_NOMS = ['La fin et l\u2019objectif', 'Place-toi', 'Caméra joueur', 'Le choix', 'Le geste'];
+  function sitNom(s, v) { return (SIT_NOMS[s] || SIT_NOMS[0]) + (s === 4 && v ? ' · variante' : ''); }
 
   // l'adresse de la page, avec la version de l'appli (une nouvelle version = une nouvelle adresse, jamais l'ancienne copie)
   // et, si on veut, une situation précise : q = { p, s, alt }
@@ -47,7 +49,7 @@ MC.mpostes = (function () {
     if (IDS.indexOf(d.poste) < 0 || !sitOk(d.situation)) return null;
     function txt(t, n) { return typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, n) : ''; }
     return { mp: 'avis', poste: d.poste, situation: d.situation, variante: d.situation === 4 && d.variante === true,
-      titre: txt(d.titre, 80) || (poste(d.poste).nom + ' · ' + sitNom(d.situation, d.situation === 4 && d.variante === true).toLowerCase()), sous: txt(d.sous, 80) };
+      titre: txt(d.titre, 80) || (poste(d.poste).nom + ' · ' + sitNom(d.situation, d.situation === 4 && d.variante === true)), sous: txt(d.sous, 80) };
   }
 
   // mes avis (pour la page : « Avis : c'est juste » sur l'écran où je l'ai donné)
@@ -140,10 +142,49 @@ MC.mpostes = (function () {
     if (!file.some(function (x) { return x.mission === e.mission && x.poste === e.poste && x.etape === e.etape; })) file.push(e);
     return file;
   }
+  // ---------- (v94) le suivi des éducs (Progrès › Missions) ----------
+  // le poste principal d'un enfant d'après sa fiche terrain : comme le serveur (postesMission, js/core.js)
+  var LONGS = { pilier: 'pil', talonneur: 'tal', 'troisieme-ligne': 'l3', 'demi-de-melee': 'm9', ouvreur: 'o10', centre: 'ctr', ailier: 'ail', arriere: 'arr' };
+  function principalDe(t) {
+    var ok = (t && t.postesOk) || [], pref = t && t.postesPref && t.postesPref.length ? t.postesPref : ok.slice(0, 1);
+    function court(l) { for (var i = 0; i < l.length; i++) if (LONGS[l[i]]) return LONGS[l[i]]; return null; }
+    return court(pref) || court(ok);
+  }
+  var NOMS_ETAPES = { place: 'Place-toi', cj: 'Caméra joueur', choix: 'Le choix' };
+  var CHOIX_ARR = [{ balle: 'Sous le ballon', rideau: 'En 3e rideau', '': 'Pas de choix' }, { inter: 'Côté intérieur', exter: 'Côté extérieur', axe: 'Dans l\u2019axe', '': 'Pas de choix' }];
+  // joueurs : [{ id, prenom, terrain, missionsPoste }] (les actifs) → par poste (ordre du terrain) : faites, commencées (n étapes),
+  // pas commencées, l'étape la plus ratée (Place-toi, Caméra joueur, Le choix), et pour l'arrière ses deux choix ; puis « Sans poste »
+  function suivi(joueurs, missionId) {
+    var par = {}, sans = [], tot = { n: 0, faites: 0, commencees: 0 };
+    (joueurs || []).forEach(function (j) {
+      var po = principalDe(j.terrain);
+      if (!po) { sans.push({ id: j.id, prenom: j.prenom }); return; }
+      var P = par[po] || (par[po] = { poste: poste(po), faites: [], commencees: [], pas: [], rates: {}, arr: [{}, {}] });
+      var row = null;
+      (j.missionsPoste || []).forEach(function (r) { if (r && r.mission === missionId && r.poste === po) row = r; });
+      var et = (row && row.etapes) || {}, n = ETAPES.filter(function (k) { return et[k]; }).length, x = { id: j.id, prenom: j.prenom, n: n };
+      tot.n++;
+      if (row && (row.faite || et.objectif)) { P.faites.push(x); tot.faites++; } else if (n) { P.commencees.push(x); tot.commencees++; } else P.pas.push(x);
+      Object.keys(NOMS_ETAPES).forEach(function (k) { if (et[k] && et[k].ok === false) P.rates[k] = (P.rates[k] || 0) + 1; });
+      if (po === 'arr' && et.cj && et.cj.valeur && Array.isArray(et.cj.valeur.choix)) et.cj.valeur.choix.forEach(function (c, i) { if (i < 2) P.arr[i][c] = (P.arr[i][c] || 0) + 1; });
+    });
+    function parNom(a, b) { return String(a.prenom).localeCompare(String(b.prenom), 'fr'); }
+    var postes = IDS.filter(function (id) { return par[id]; }).map(function (id) {
+      var P = par[id], best = null;
+      Object.keys(NOMS_ETAPES).forEach(function (k) { if (P.rates[k] && (!best || P.rates[k] > best.n)) best = { etape: k, nom: NOMS_ETAPES[k], n: P.rates[k] }; });
+      P.rate = best; [P.faites, P.commencees, P.pas].forEach(function (l) { l.sort(parNom); });
+      P.choixArr = id === 'arr' ? P.arr.map(function (o, i) {
+        return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).map(function (c) { return { choix: c, nom: CHOIX_ARR[i][c] || c, n: o[c] }; });
+      }) : null;
+      delete P.rates; delete P.arr;
+      return P;
+    });
+    return { postes: postes, sansPoste: sans.sort(parNom), total: tot };
+  }
   function adresseEnfant(v) { return PAGE + '?enfant=1' + (v ? '&v=' + v : ''); }
 
   return { POSTES: POSTES, IDS: IDS, PAGE: PAGE, poste: poste, cle: cle, sitNom: sitNom, adresse: adresse, lireMessage: lireMessage,
     mesAvis: mesAvis, monAvis: monAvis, grouper: grouper, compte: compte,
     MISSIONS: MISSIONS, ETAPES: ETAPES, lireEtape: lireEtape, valeurOk: valeurOk, heureParis: heureParis, missionDuMoment: missionDuMoment,
-    etatEnfant: etatEnfant, ajouterFile: ajouterFile, adresseEnfant: adresseEnfant };
+    etatEnfant: etatEnfant, ajouterFile: ajouterFile, adresseEnfant: adresseEnfant, principalDe: principalDe, suivi: suivi };
 })();

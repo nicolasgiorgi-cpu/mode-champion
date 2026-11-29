@@ -673,7 +673,7 @@ window.MC = window.MC || {};
     var reussies = (gr.defmissions || []).filter(function (m) { return m.sorte === 'etoile' && m.statut === 'faite'; }).sort(function (a, b) { return (a.faiteLe || '') < (b.faiteLe || '') ? 1 : -1; });
     var sans = kids.filter(function (p) { var m = persoDe(gr, p.joueur.id); return !m || etatDe(gr, m).expiree; }).length;
     return '<main class="screen">' + MC.educBar(gr, 'Progrès') + MC.progresTabs('missions') +
-      (MC.mpSection ? MC.mpSection(rp) : '') +   // (v92) missions de poste : essai pour les éducs, et leurs retours
+      (MC.mpSection ? MC.mpSection(rp, gr) : '') +   // (v92) missions de poste : essai pour les éducs, et leurs retours
       '<section class="sec"><h2 class="h2">Pour le groupe</h2>' + (groupe ? '<ul class="list">' + groupe + '</ul>' : '<p class="small" style="margin:0">Pas encore de mission pour le groupe.</p>') + '</section>' +
       '<section class="sec"><div class="between"><h2 class="h2">Missions principales</h2><span class="small">1 à 3 étoiles par enfant</span></div>' +
       (ind ? '<ul class="list">' + ind + '</ul>' : '<p class="small" style="margin:0">Pas encore de mission principale.</p>') +

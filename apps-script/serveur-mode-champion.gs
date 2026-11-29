@@ -1951,7 +1951,7 @@ var Core = (function () {
   };
 
   // ---------------------------------------------------------
-  // (v94) Missions de poste des enfants : la mission 1 « Défendre ». L'enfant la joue à son poste principal (le 1er de ses
+  // (v94) Missions de poste des enfants : la mission 1 « Défendre » (les éducs la suivent par la fiche du groupe : group). L'enfant la joue à son poste principal (le 1er de ses
   // postes préférés, sinon le 1er de ses postes) ; la page envoie chaque étape au premier passage. Le serveur garde la première
   // valeur de chaque étape, recalcule si elle est réussie, et compte 15 XP par étape réussie (Place-toi, Caméra joueur,
   // Le choix), 15 pour le geste, 15 pour l'objectif : 75 au plus, jamais recalculés ensuite. Les dates d'ouverture sont
@@ -2018,18 +2018,6 @@ var Core = (function () {
       return dossier(ctx, find(ctx.db.rows('joueurs'), me.id) || me, true);
     }
   };
-  // les éducs : toutes les lignes, et pour chaque joueur actif son poste principal (ou aucun : « Sans poste »)
-  A.missionsPoste = {
-    auth: ['e'],
-    run: function (req, ctx) {
-      var actifs = ctx.db.rows('joueurs').filter(function (j) { return j.actif !== false; });
-      return {
-        joueurs: actifs.map(function (j) { return { id: j.id, prenom: j.prenom, couleur: j.couleur || '', poste: postesMission(ctx.db, j.id).principal }; }),
-        lignes: ctx.db.rows('missionsPoste').map(function (r) { var o = pubMissionPoste(r); o.joueurId = r.joueurId; o.maj = r.maj || r.cree || ''; return o; })
-      };
-    }
-  };
-
   // ---------------------------------------------------------
   // Compos d'équipes (éducs seulement) : fiche terrain, événements, compos, contre-propositions
   // Règle du groupe : un éduc suffit. La compo publiée est celle du plateau, sauf si un autre éduc
