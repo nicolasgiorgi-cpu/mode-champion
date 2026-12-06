@@ -2091,13 +2091,13 @@ textarea.txt{min-height:84px;padding:10px 12px;resize:vertical;font:500 16px/1.4
 section.rdj{display:flex;flex-direction:column;gap:4px;padding:8px 12px 12px;margin-top:10px;border:1px solid rgba(255,194,61,.5);background:rgba(255,194,61,.06)}
 section.rdj .lnk{min-height:44px}
 /* (v94) la mission de poste de la semaine, sous la séance du jour */
-section.mpsem{display:flex;flex-direction:column;gap:4px;padding:8px 12px 12px;margin-top:10px;border:1px solid rgba(255,79,163,.45);background:rgba(255,79,163,.06)}
-section.mpsem.fait{border-color:rgba(255,194,61,.5);background:rgba(255,194,61,.06)}
-section.mpsem .lnk{min-height:44px;display:inline-flex;align-items:center}
-section.mpsem .between{min-height:24px}
-section.mpsem .rdj-b .grow{flex:1;min-width:0}
-.home > div > section.mpsem:first-child{margin:0 0 12px}
-.rdj-b .t1.mpsem-ob{font-weight:600;font-size:15px;line-height:1.35}
+/* (v95) la mission de poste en grande carte (la même que la séance du jour) ; l'emblème sans filtre (iPhone, v55) */
+section.mpsem{margin:0 0 12px}
+.home > div > section.mission + section.mpsem{margin-top:12px}
+.mission .art .mpemb{position:absolute;left:50%;top:36px;width:104px;height:104px;transform:translateX(-50%);color:var(--c)}
+.mission .art .mpemb svg{position:absolute;inset:0;width:100%;height:100%}
+.mpsem .lead.mpsem-ob{font-weight:600;font-size:17px;line-height:1.35;color:var(--ink,#fff);margin:0}
+.mpsem .mpsem-rdv{margin:0;font:600 13px/1.3 var(--f-hud);letter-spacing:.06em;color:var(--soft)}
 .rdj-b{display:flex;align-items:center;gap:12px}
 .rdj-b .t1{display:block;font:700 16px/1.2 var(--f-body);color:var(--ink)}
 .rdj-b .t2{display:block;font:500 13px/1.3 var(--f-body);color:var(--muted)}

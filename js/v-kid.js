@@ -119,18 +119,26 @@
     if (!MC.mpEtat || !MC.mpostes) return '';
     var et = MC.mpEtat(me), M = et.mission, auj = MC.mpostes.heureParis();
     if (!M || (M.suivante && M.suivante <= auj)) return '';   // après l'ouverture de la suivante : dans l'onglet Missions
-    var hud = function (t, c) { return '<span class="hud" style="color:var(' + c + ')">' + icon('target', 14) + ' ' + t + '</span>'; };
-    if (!et.poste) return '<section class="mpsem" data-etat="sansposte"><div class="between">' + hud('Mission de la semaine', '--pink') + '</div>' +
-      '<div class="rdj-b"><span class="grow"><span class="t1">' + esc(M.titre) + '</span><span class="t2">Demande ton poste à ton éduc.</span></span></div></section>';
+    // (v95, demande de Nicolas du 06/12) une grande carte, comme celle de la séance du jour : l'emblème du poste, sa couleur
+    var lg = et.poste ? MC.mpostes.long(et.poste) : '', PO = (MC.POSTES || []).filter(function (x) { return x.id === lg; })[0] || null, P = et.poste ? MC.mpostes.poste(et.poste) : null;
+    var col = et.faite ? '#FFC23D' : PO ? PO.color : '#FF4FA3';
+    function carte(etat, pill, sub, corps) {
+      return '<section class="mission mpsem' + (et.faite ? ' fait' : '') + '" data-etat="' + etat + '" style="' + jourColors({ color: col }) + '"><div class="in">' +
+        '<div class="art"><span class="pill" style="--pc:' + col + '">' + pill + '</span><span class="mpemb" style="--c:' + (PO ? PO.color : '#FF4FA3') + '">' + (MC.posteEmbleme ? MC.posteEmbleme(lg) : '') + '</span></div>' +
+        '<div class="body"><div><div class="ttl">' + esc(M.titre) + '</div><div class="sub">' + sub + '</div></div>' + corps + '</div></div></section>';
+    }
+    if (!et.poste) return carte('sansposte', 'Mission de la semaine', '5’ · +75 XP', '<p class="lead" style="color:var(--soft)">Demande ton poste à ton éduc.</p>');
     if (et.faite) {
       var ob = window.MC_OBJECTIFS && MC_OBJECTIFS[M.id] ? MC_OBJECTIFS[M.id][et.poste] : '', rdv = M.rdv && M.rdv >= auj.slice(0, 10) ? M.rdv : '';
-      return '<section class="mpsem fait" data-etat="faite"><div class="between">' + hud('Mon objectif', '--gold') + '<a class="lnk" href="#/mission-poste">Rejouer</a></div>' +
-        '<div class="rdj-b"><span class="grow"><span class="t1 mpsem-ob">' + esc(ob) + '</span>' + (rdv ? '<span class="t2">Prochain rendez-vous : ' + esc(jourFr(rdv)) + '</span>' : '') + '</span></div></section>';
+      return carte('faite', 'Mon objectif', esc(P ? P.nom : '') + ' · mission faite',
+        '<p class="lead mpsem-ob">' + esc(ob) + '</p>' + (rdv ? '<p class="mpsem-rdv">Prochain rendez-vous : ' + esc(jourFr(rdv)) + '</p>' : '') +
+        '<a class="btn2" href="#/mission-poste">' + icon('play', 18) + ' Rejouer</a>');
     }
-    var P = MC.mpostes.poste(et.poste);
-    return '<section class="mpsem" data-etat="' + (et.commencee ? 'commencee' : 'ouverte') + '"><div class="between">' + hud('Mission de la semaine', '--pink') + '</div>' +
-      '<div class="rdj-b"><span class="grow"><span class="t1">' + esc(M.titre) + '</span><span class="t2">' + esc(P ? P.nom : '') + ' · 5’</span></span>' +
-      '<a class="btn sm" href="#/mission-poste">' + (et.commencee ? 'Reprendre' : 'Jouer') + '</a></div></section>';
+    var n = Object.keys(et.etapes).length;
+    return carte(et.commencee ? 'commencee' : 'ouverte', 'Mission de la semaine', esc(P ? P.nom : '') + ' · 5’ · +75 XP',
+      '<p class="lead" style="color:var(--soft)">Ton rôle en défense, en 5 étapes. À la fin : un objectif pour ton prochain match.</p>' +
+      (et.commencee ? '<p class="mpsem-rdv">' + n + ' / 5 étapes faites</p>' : '') +
+      '<a class="btn glow" href="#/mission-poste">' + icon('play', 18) + (et.commencee ? ' Reprendre' : ' Jouer') + '</a>');
   }
   MC.mpCarte = mpCarte;
   MC.act.rdjPas = function () { if (app.S.me) app.lsSet('mc-rdj:' + app.S.me.joueur.id, L.today()); app.rerender(); };

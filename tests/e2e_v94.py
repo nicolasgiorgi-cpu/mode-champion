@@ -50,13 +50,17 @@ with sync_playwright() as p:
     # ----- ouverte (12 h 00 à Paris) -----
     ctx, pg = session('2026-12-05T11:00:30Z')
     e, t = accueil(pg)
-    check('ouverte : « Mission de la semaine · Défendre », son poste, 5’, « Jouer »', e == 'ouverte' and 'Défendre' in t and 'Centre' in t and '5’' in t and 'JOUER' in t.upper() and 'MISSION DE LA SEMAINE' in t.upper(), t)
+    check('ouverte : « Mission de la semaine · Défendre », son poste, 5’, « Jouer »', e == 'ouverte' and 'DÉFENDRE' in t.upper() and 'CENTRE' in t.upper() and '5’' in t and 'JOUER' in t.upper() and 'MISSION DE LA SEMAINE' in t.upper(), t)
     check('ouverte : « Lancer la séance » au premier écran', lancerVisible(pg))
+    # (v95, demande de Nicolas du 06/12) une grande carte, comme la séance du jour, avec l'emblème du poste
+    hc = pg.evaluate("(() => { const c = document.querySelector('section.mpsem'), m = [...document.querySelectorAll('section.mission')].find(x => !x.classList.contains('mpsem')); return [c.classList.contains('mission'), !!c.querySelector('.mpemb svg'), Math.round(c.getBoundingClientRect().width), m ? Math.round(m.getBoundingClientRect().width) : 0]; })()")
+    check('ouverte : une grande carte avec l\'emblème, aussi large que celle du jour', hc[0] and hc[1] and hc[2] == hc[3], hc)
     check('ouverte : pas de défilement de côté', noscroll(pg))
     xp0 = pg.evaluate('MC.app.S.stats.xp')
     pg.click('section.mpsem a.btn'); pg.wait_for_timeout(2500)
     f = frame(pg)
     check('Jouer : la mission en plein écran, en mode enfant', f is not None and 'enfant=1' in f.url and f.evaluate('MQ.MODE') == 'enfant')
+    check('Jouer : aucune étape en rose sur l\'accroche', f.evaluate("document.querySelectorAll('.wk5 li.s3').length") == 0)
     check('Jouer : son prénom dans la page (venu de l\'appli)', 'TOM' in f.evaluate('document.body.innerText').upper())
     check('Jouer : pas de barre du bas par-dessus', pg.evaluate("(() => { const w = document.getElementById('mpwrap'); const r = w.getBoundingClientRect(); return r.top <= 0 && r.bottom >= innerHeight - 1; })()"))
     depuisPage(pg, {'mp': 'etape', 'mission': 'm1', 'poste': 'ctr', 'etape': 'place', 'valeur': 'ok', 'ok': True})

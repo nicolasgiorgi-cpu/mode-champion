@@ -276,7 +276,6 @@ ol{list-style:none}
 .wk5 li{border:1px solid var(--l2);background:var(--p3);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .wk5 li i{width:26px;height:26px;display:grid;place-items:center;background:var(--l2);color:var(--ink);font:700 13px var(--fh);font-style:normal}
 .wk5 li span{font:600 12px/1.2 var(--fh);letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
-.wk5 li.s3 i{background:var(--rose);color:#2B0618}
 .ans{display:flex;flex-direction:column;gap:8px}
 .ans button{min-height:56px;padding:8px 14px;border:1px solid var(--l2);background:var(--p3);font:600 17px/1.25 var(--fb);text-align:left;display:flex;align-items:center;gap:12px}
 .ans button i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--c,var(--l3));color:var(--c,var(--ink3));font:700 14px var(--fh);font-style:normal}
@@ -1287,7 +1286,7 @@ function vIntro(){
     '<div class="mi def"><p class="k">Ton rôle quand ils ont le ballon</p><b>'+P.def[0]+'</b><p>'+P.def[1]+'</p></div>'+
     '<div class="stats"><div class="stat"><b>5’</b><span class="k">Durée</span></div><div class="stat"><b>5</b><span class="k">Étapes</span></div><div class="stat g"><b>+75</b><span class="k">XP à gagner</span></div></div>'+
     '<h2 class="h2">Ta mission de la semaine</h2>'+
-    '<ol class="wk5">'+STEPS.map(function(s,i){ return '<li'+(i===1?' class="s3"':'')+'><i>'+(i+1)+'</i><span>'+s[1]+'</span></li>'; }).join('')+'</ol>'+
+    '<ol class="wk5">'+STEPS.map(function(s,i){ return '<li><i>'+(i+1)+'</i><span>'+s[1]+'</span></li>'; }).join('')+'</ol>'+
     '<p class="note">À la fin : un objectif pour ton prochain match.</p>'+
   '</main>'+
   '<div class="cta"><button class="pri" type="button" data-act="start">'+IC.play+(ENFANT&&S.prem.s1&&premiere()?'Je reprends':'C’est parti&nbsp;!')+'</button></div>';

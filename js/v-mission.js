@@ -25,6 +25,8 @@
   };
   var Q_SYM = '<g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M38 38c0-8 5.5-13 12-13s12 4.5 12 11c0 9-12 9.5-12 19"/></g><circle cx="50" cy="68" r="4.5" fill="currentColor"/>';
   function emblem(p) { return CREST + '<svg viewBox="0 0 100 100" aria-hidden="true">' + (SYM[p.emblem] || '') + '</svg>'; }
+  // (v95) l'emblème d'un poste (identifiant long, ex. « pilier ») pour la carte de la mission de poste sur l'Accueil ; « ? » sans poste
+  MC.posteEmbleme = function (id) { var p = (MC.POSTES || []).filter(function (x) { return x.id === id; })[0]; return p ? emblem(p) : CREST + '<svg viewBox="0 0 100 100" aria-hidden="true">' + Q_SYM + '</svg>'; };
   var QI = {
     feinte: '<path d="M3 18l5-6 4 4 8-10"/><path d="M15 6h5v5"/>',
     colonne: '<path d="M5 7h14M6 7l1.5-2.5h9L18 7M8 9v8M12 9v8M16 9v8M5 19h14M4 21.5h16"/>',

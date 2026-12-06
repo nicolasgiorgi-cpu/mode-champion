@@ -185,7 +185,9 @@ MC.mpostes = (function () {
   }
   function adresseEnfant(v) { return PAGE + '?enfant=1' + (v ? '&v=' + v : ''); }
 
-  return { POSTES: POSTES, IDS: IDS, PAGE: PAGE, poste: poste, cle: cle, sitNom: sitNom, adresse: adresse, lireMessage: lireMessage,
+  // (v95) l'identifiant long d'un poste (celui de la fiche terrain et de MC.POSTES) : « pil » → « pilier »
+  function long(id) { for (var k in LONGS) if (LONGS[k] === id) return k; return ''; }
+  return { POSTES: POSTES, IDS: IDS, PAGE: PAGE, poste: poste, long: long, cle: cle, sitNom: sitNom, adresse: adresse, lireMessage: lireMessage,
     mesAvis: mesAvis, monAvis: monAvis, grouper: grouper, compte: compte,
     MISSIONS: MISSIONS, ETAPES: ETAPES, lireEtape: lireEtape, valeurOk: valeurOk, heureParis: heureParis, missionDuMoment: missionDuMoment,
     etatEnfant: etatEnfant, ajouterFile: ajouterFile, adresseEnfant: adresseEnfant, principalDe: principalDe, suivi: suivi };
